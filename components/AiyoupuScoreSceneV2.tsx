@@ -2,11 +2,24 @@ import React from 'react';
 import {AbsoluteFill,Audio,Img,staticFile,useCurrentFrame,useVideoConfig} from 'remotion';
 import {AiyoupuScoreScene as LegacyScene,scoreHandoffOpacity,type AiyoupuScoreSceneProps as LegacySceneProps} from './AiyoupuScoreScene';
 import {ScoreNoteLeap} from './ScoreNoteLeap';
+import {JianpuPresetScene,type JianpuPreset,type JianpuPresentation} from './JianpuPresetScene';
 export type {AiyoupuTimeline} from './AiyoupuScoreScene';
-export type AiyoupuScoreSceneProps=LegacySceneProps & {visualPreset?:'TeachingLandscape'};
+export type AiyoupuScoreSceneProps=LegacySceneProps & {
+  visualPreset?:'TeachingLandscape'|JianpuPreset;
+  timeline: LegacySceneProps['timeline'] & {jianpuPresentation?: JianpuPresentation};
+};
 
 /** Only the explicitly selected teaching combination takes the new flat path. */
 export const AiyoupuScoreScene:React.FC<AiyoupuScoreSceneProps>=(props)=>{
+  if(props.visualPreset==='JianpuDualHill'||props.visualPreset==='JianpuPaperCut'){
+    return <JianpuPresetScene {...props} visualPreset={props.visualPreset}/>;
+  }
+  if(props.visualPreset==='JianpuClassic') return <AbsoluteFill>
+    <LegacyScene {...props}/>
+    <div style={{position:'absolute',top:265,left:110,zIndex:250,font:'italic 30px Georgia, serif',color:'#f4ece5'}}>
+      Piano Visual by Fallon
+    </div>
+  </AbsoluteFill>;
   if(props.visualPreset!=='TeachingLandscape') return <LegacyScene {...props}/>;
   return <TeachingScene {...props}/>;
 };

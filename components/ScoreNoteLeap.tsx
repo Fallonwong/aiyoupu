@@ -8,6 +8,7 @@ export type ScoreAttack = ScoreNote & {frame:number;systemId?:string|number;note
 export type ScoreNoteLeapProps = {
   events?: ScoreAttack[]; color?:string; coreColor?:string; width?:number; height?:number;
   arcHeight?:number; trailFrames?:number; highlightFrames?:number;
+  hitNoteRx?:number; hitNoteRy?:number;
   holdHighlightUntilNext?:boolean;
   glowColor?:string; glowStrength?:number; starburst?:boolean; trailWidth?:number;
   taperTrail?:boolean;
@@ -27,6 +28,7 @@ export type ScoreNoteLeapProps = {
 export const ScoreNoteLeap:React.FC<ScoreNoteLeapProps> = ({
   events:writtenEvents=[],color='#ffd477',coreColor='#fff9e9',width=1600,height=320,arcHeight=42,
   trailFrames=5,highlightFrames=10,holdHighlightUntilNext=false,glowColor=color,
+  hitNoteRx=10,hitNoteRy=6,
   glowStrength=0,starburst=false,trailWidth=2,taperTrail=true,followChordNotes=false,preciseLandings=false,pulseOnly=false,
   pulseFrames=18,
   pulseScale=1,
@@ -111,8 +113,8 @@ export const ScoreNoteLeap:React.FC<ScoreNoteLeapProps> = ({
           <ellipse cx={n.x} cy={n.y} rx={rippleRadius*1.15} ry={rippleRadius*0.85} fill="none" stroke={glowColor} strokeWidth={rippleStroke+2.5} opacity={ringOpacity*0.45} style={{filter:`blur(${2+glowStrength*2}px)`}}/>
           <ellipse cx={n.x} cy={n.y} rx={rippleRadius*1.15} ry={rippleRadius*0.85} fill="none" stroke={rippleColor??(glowStrength>0?glowColor:color)} strokeWidth={rippleStroke} opacity={ringOpacity*0.9} style={{filter:`drop-shadow(0 0 6px ${glowColor})`}}/>
         </>}
-        {glowStrength>0&&strength>0&&<ellipse cx={n.x} cy={n.y} rx={15*pulseScale} ry={10*pulseScale} fill={glowColor} opacity={strength*.5} style={{filter:`blur(${Math.max(2,(4+glowStrength)*pulseScale)}px)`}}/>}
-        <ellipse cx={n.x} cy={n.y} rx={(10+strength*3)*pulseScale} ry={(6+strength*2)*pulseScale} transform={`rotate(-18 ${n.x} ${n.y})`} fill={color} fillOpacity={strength*.25} stroke={glowStrength>0&&strength>.2?glowColor:color} strokeWidth={Math.max(.6,(1.5+strength)*pulseScale)} opacity={inactiveNoteOpacity+strength*(1-inactiveNoteOpacity)} style={{filter:`drop-shadow(0 0 ${Math.max(1,(2+strength*7)*pulseScale)}px ${glowStrength>0?glowColor:color})`}} />
+        {glowStrength>0&&strength>0&&<ellipse cx={n.x} cy={n.y} rx={hitNoteRx*1.5*pulseScale} ry={hitNoteRy*(10/6)*pulseScale} fill={glowColor} opacity={strength*.5} style={{filter:`blur(${Math.max(2,(4+glowStrength)*pulseScale)}px)`}}/>}
+        <ellipse cx={n.x} cy={n.y} rx={(hitNoteRx+strength*3)*pulseScale} ry={(hitNoteRy+strength*2)*pulseScale} transform={`rotate(-18 ${n.x} ${n.y})`} fill={color} fillOpacity={strength*.25} stroke={glowStrength>0&&strength>.2?glowColor:color} strokeWidth={Math.max(.6,(1.5+strength)*pulseScale)} opacity={inactiveNoteOpacity+strength*(1-inactiveNoteOpacity)} style={{filter:`drop-shadow(0 0 ${Math.max(1,(2+strength*7)*pulseScale)}px ${glowStrength>0?glowColor:color})`}} />
       </g>)}</g>;
     })})()}
     {taperTrail ? (

@@ -11,10 +11,11 @@ import {requireApproval} from './review.mjs';
 import {
   CAMERA_LIMITS,DIRECTION_SCHEMA,PREVIEW_SCHEMA,TEACHING_MULTI_SYSTEM_SCALE,
   extractPresets,normalizeDirection,deriveSceneProps,productionFromDirection,
-  propsSha256,validatePreparedPreview,directionPrompt,teachingDefaultScale,
+  propsSha256,validatePreparedPreview,directionPrompt,teachingDefaultScale,presetsForTimeline,
 } from './workbench-core.mjs';
 
 export {CAMERA_LIMITS,DIRECTION_SCHEMA,PREVIEW_SCHEMA,TEACHING_MULTI_SYSTEM_SCALE,extractPresets,normalizeDirection,deriveSceneProps,productionFromDirection,propsSha256,validatePreparedPreview,directionPrompt};
+export {presetsForTimeline};
 
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
 const fileHash=p=>sha256(fs.readFileSync(p));
@@ -43,7 +44,7 @@ export function preparePreview({timeline,score,audio,title='',subtitle='',label=
  if(!score||!fs.statSync(score,{throwIfNoEntry:false})?.isFile())throw failure('SCORE_MISSING',String(score),'Supply the SVG produced with this timeline.');
  if(audio&&!fs.statSync(audio,{throwIfNoEntry:false})?.isFile())throw failure('AUDIO_MISSING',String(audio),'Remove the optional audio or supply the real same-arrangement file.');
  const base=validatePreparedPreview({title,subtitle,label,chineseTitle,timeline,scoreSrc:'assets/'+path.basename(score),audioSrc:audio?'assets/'+path.basename(audio):null,provenance:{kind:'agent-prepared'}});
- const presets=extractPresets(skillRoot).presets;
+ const presets=presetsForTimeline(extractPresets(skillRoot).presets,timeline);
  const d=normalizeDirection(direction??{presetId:'SlateClassic'},presets,{pipelineAvailable:timeline.scorePipeline==='score-strip'});
  fs.mkdirSync(path.join(previewDir,'assets'),{recursive:true});
  fs.copyFileSync(score,path.join(previewDir,'assets',path.basename(score)),fs.constants.COPYFILE_EXCL);
@@ -62,7 +63,7 @@ export function preparePreview({timeline,score,audio,title='',subtitle='',label=
 function directionPaths(preview,outRoot=path.dirname(preview)){return {outRoot:path.resolve(outRoot),directions:path.join(path.resolve(outRoot),'directions')};}
 
 export function materializeDirection({preview,direction,id,save=false,outRoot,origin='agent'}){
- const p=previewManifest(preview),presets=extractPresets(skillRootOf()).presets;
+ const p=previewManifest(preview),catalog=extractPresets(skillRootOf()),presets=presetsForTimeline(catalog.presets,p.timeline);
  const chosePreset=direction&&direction.presetId&&direction.presetId!==p.defaultDirection?.presetId;
  const supplied={...(direction??{}),presetId:(direction??p.defaultDirection??{}).presetId??p.defaultDirection?.presetId??'SlateClassic'};
  const d=normalizeDirection(chosePreset?supplied:{...(p.defaultDirection??{}),...supplied},presets,{pipelineAvailable:!!p.pipelineAvailable});
@@ -74,7 +75,7 @@ export function materializeDirection({preview,direction,id,save=false,outRoot,or
  }
  const props=deriveSceneProps({title:p.title??'',subtitle:p.subtitle??'',label:p.label??'',chineseTitle:p.chineseTitle??p.title??'',timeline:p.timeline,scoreSrc:p.scoreSrc,...(p.scoreImage?{scoreImage:p.scoreImage}:{}),provenance:p.provenance??null},d,presets,{scoreSrc:p.scoreSrc,audioSrc:p.audioSrc??null,pipelineAvailable:!!p.pipelineAvailable});
  const directionHash=hashObject(d),propsHash=sha256(JSON.stringify(props,null,2)+'\n');
- const result={status:'direction_validated',preview:path.resolve(preview),previewSha256:fileHash(path.resolve(preview)),direction:d,directionSha256:directionHash,props,propsSha256:propsHash,noteCount:p.timeline.events.reduce((n,e)=>n+(e.notes?.length??0),0),eventCount:p.timeline.events.length,width:d.aspectRatio==='9:16'?1080:1920,height:d.aspectRatio==='9:16'?1920:1080,fps:p.timeline.fps,durationInFrames:p.timeline.durationInFrames,scoreFile:p.score,audioFile:p.audio,previewFile:path.resolve(preview),pipelineAvailable:!!p.pipelineAvailable,presets:extractPresets(skillRootOf()).presets,names:extractPresets(skillRootOf()).names,manifest:p};
+ const result={status:'direction_validated',preview:path.resolve(preview),previewSha256:fileHash(path.resolve(preview)),direction:d,directionSha256:directionHash,props,propsSha256:propsHash,noteCount:p.timeline.events.reduce((n,e)=>n+(e.notes?.length??0),0),eventCount:p.timeline.events.length,width:d.aspectRatio==='9:16'?1080:1920,height:d.aspectRatio==='9:16'?1920:1080,fps:p.timeline.fps,durationInFrames:p.timeline.durationInFrames,scoreFile:p.score,audioFile:p.audio,previewFile:path.resolve(preview),pipelineAvailable:!!p.pipelineAvailable,presets,names:catalog.names,manifest:p};
  if(save){
   if(!/^D-[A-Za-z0-9_-]+$/.test(id??''))throw failure('DIRECTION_ID_INVALID',String(id),'Supply an explicit --id D-... for Agent saves.');
   const {directions}=directionPaths(preview,outRoot);fs.mkdirSync(directions,{recursive:true});
@@ -123,10 +124,12 @@ export function attachRuntimeSources(record,runtimeSources){
 
 export function requireHandoffRuntime(props,runtimeSources){
  const precise=props.timeline.noteheadGeometry==='glyph-center/v1';
- if(!props.timeline.focusHandoffs?.length&&!props.timeline.rowPans?.length&&!precise)return;
- const files=['AiyoupuScoreScene.tsx',...(props.visualPreset==='TeachingLandscape'?['AiyoupuScoreSceneV2.tsx']:[]),
+ const jianpu=props.visualPreset?.startsWith('Jianpu');
+ if(!props.timeline.focusHandoffs?.length&&!props.timeline.rowPans?.length&&!precise&&!jianpu)return;
+ const files=['AiyoupuScoreScene.tsx',...(props.visualPreset==='TeachingLandscape'||jianpu?['AiyoupuScoreSceneV2.tsx']:[]),
+  ...(jianpu?['JianpuPresetScene.tsx','JianpuFlipDashboard.tsx','JianpuPaperCutScene.tsx']:[]),
   ...(precise?['ScoreNoteLeap.tsx','ScoreChordGeometry.ts']:[])];
- for(const file of files){
+ for(const file of new Set(files)){
   const expected=fileHash(path.join(skillRootOf(),'components',file));
   if(!Object.entries(runtimeSources.files).some(([name,hash])=>path.basename(name)===file&&hash===expected))
    throw failure('HANDOFF_RUNTIME_UPDATE_REQUIRED','The render project lacks the matching row transition or note landing renderer','Reuse the current dependencies in a fresh runtime folder; preserve the old project and rederive the job.');
@@ -141,7 +144,7 @@ export function deriveJob({preview,directionFile,out,project,entry=null,composit
   const materialized=materializeDirection({preview:saved.preview.file,direction:saved.direction});
   if(materialized.directionSha256!==saved.directionSha256||materialized.propsSha256!==saved.propsSha256)throw failure('DIRECTION_HASH_MISMATCH','Saved direction and current shared engine disagree','Re-save the direction.');
   material=materialized;
- }else material=materializeDirection({preview,direction:{presetId:'SlateClassic'}});
+ }else material=materializeDirection({preview});
  const jobDir=path.resolve(out);if(fs.existsSync(jobDir))throw failure('OUTPUT_EXISTS',jobDir,'Choose a new job folder.');
  const propsFile=path.join(jobDir,'props.json');const productionFile=path.join(jobDir,'production.json');
  fs.mkdirSync(jobDir,{recursive:true});fs.writeFileSync(propsFile,JSON.stringify(material.props,null,2)+'\n',{flag:'wx'});

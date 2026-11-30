@@ -2,9 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {failure,hashObject} from './audio.mjs';
 import {focusContinuityReport} from './focus-continuity.mjs';
+import {isJianpu,isJianpuPreset} from './jianpu-presentation.mjs';
 
 export const CAMERA_LIMITS={scale:[.5,5],rotateX:[-80,80],rotateZ:[-90,10],focusX:[-120,120],focusY:[-120,120]};
 export const TEACHING_MULTI_SYSTEM_SCALE=2.4;
+export function presetsForTimeline(presets,timeline){
+ return presets.filter(({id})=>!isJianpuPreset(id) || isJianpu(timeline) &&
+  (id==='JianpuClassic' || timeline.jianpuPresentation?.schema==='aiyoupu-jianpu-presentation/v1' && timeline.jianpuPresentation.pages?.length));
+}
 export function teachingDefaultScale(timeline){
  const bounds=timeline.systemBounds;
  return bounds?.length?Math.min(2.4,Math.floor(858/(Math.max(...bounds.map(b=>b.bottom-b.top))+32)*20)/20):2.4;
@@ -76,16 +81,20 @@ export function normalizeDirection(input,presets,{pipelineAvailable=true}={}){
  if(!preset)throw failure('DIRECTION_PRESET_INVALID',String(d.presetId),'Use a preset supplied by the Skill.');
  Object.assign(d,{...preset,...d,typography:d.typography??preset.typography,motionFx:d.motionFx??'converge-arc',camera:{...preset.camera,...d.camera}});delete d.id;
  const teaching=d.presetId==='TeachingLandscape';
+ const jianpu=isJianpuPreset(d.presetId);
  if(teaching)Object.assign(d,{aspectRatio:'16:9',theme:'pure-white',texture:'black-multiply',pipeline:'full-score',typography:'clean',cameraMode:'landscape-classic',motionFx:'converge-arc'});
- d.titleScale=Number(d.titleScale??1);if(!Number.isFinite(d.titleScale)||d.titleScale<.5||d.titleScale>2)throw failure('DIRECTION_RANGE_INVALID','titleScale outside supported range','Use 0.5 to 2.');if(teaching)d.titleScale=1;
+ if(jianpu)Object.assign(d,{aspectRatio:preset.aspectRatio,theme:preset.theme,texture:preset.texture,pipeline:preset.pipeline,
+  typography:preset.typography,cameraMode:preset.cameraMode,motionFx:'converge-arc',camera:d.presetId==='JianpuClassic'
+   ?{scale:1.5,rotateX:14,rotateZ:-2,focusX:0,focusY:0}:{scale:1,rotateX:0,rotateZ:0,focusX:0,focusY:0}});
+ d.titleScale=Number(d.titleScale??1);if(!Number.isFinite(d.titleScale)||d.titleScale<.5||d.titleScale>2)throw failure('DIRECTION_RANGE_INVALID','titleScale outside supported range','Use 0.5 to 2.');if(teaching||jianpu)d.titleScale=1;
  if(d.cameraMode==='portrait-runway')Object.assign(d,{aspectRatio:'9:16',pipeline:'score-strip'});
  if(d.cameraMode==='portrait-focus')Object.assign(d,{aspectRatio:'9:16',pipeline:'full-score'});
  if(d.cameraMode==='landscape-classic')Object.assign(d,{aspectRatio:'16:9',pipeline:'full-score'});
  if(!['9:16','16:9'].includes(d.aspectRatio)||!['slate-gray','obsidian-dark','deep-sapphire','pure-white'].includes(d.theme)||!['black-multiply','metallic-screen'].includes(d.texture)||!['chinese-2x','bodoni-royal','clean'].includes(d.typography)||!['converge-arc','pulse-only'].includes(d.motionFx))throw failure('DIRECTION_VALUE_INVALID','Unsupported visual option','Use only the values exposed by the Skill.');
- if(d.theme==='pure-white'&&!teaching)throw failure('DIRECTION_VALUE_INVALID','White paper belongs to TeachingLandscape','Choose TeachingLandscape or a standard theme.');
+ if(d.theme==='pure-white'&&!teaching&&d.presetId!=='JianpuPaperCut')throw failure('DIRECTION_VALUE_INVALID','White paper belongs to a paper preset','Choose a paper preset or a standard theme.');
  if(d.pipeline==='score-strip'&&!pipelineAvailable)throw failure('SCORE_STRIP_REQUIRED','This imported full-page score has no verified continuous strip','Use portrait-focus, or return to Agent for score-strip preparation.');
  d.avatar=d.avatar??{kind:'none'};
- if(teaching||!['none','asset'].includes(d.avatar.kind))d.avatar={kind:'none'};
+ if(teaching||jianpu||!['none','asset'].includes(d.avatar.kind))d.avatar={kind:'none'};
  if(d.avatar.kind==='asset'&&(!d.avatar.src||!['image','video'].includes(d.avatar.media)))throw failure('AVATAR_INVALID','Local avatar needs an explicit source and media type','Select a supplied local image/video.');
  d.camera=d.camera??preset.camera;
  for(const [key,[min,max]] of Object.entries(CAMERA_LIMITS)){
@@ -100,6 +109,8 @@ export function normalizeDirection(input,presets,{pipelineAvailable=true}={}){
 
 export function deriveSceneProps(base,direction,presets,{audioSrc,scoreSrc,pipelineAvailable=true}={}){
  const d=normalizeDirection(direction,presets,{pipelineAvailable}),pulse=d.motionFx==='pulse-only',teaching=d.presetId==='TeachingLandscape';
+ if(isJianpuPreset(d.presetId)&&!presetsForTimeline(presets,base.timeline).some(({id})=>id===d.presetId))
+  throw failure('JIANPU_PRESENTATION_REQUIRED','This score has no compatible Jianpu layout','Prepare the approved Jianpu proof again with this Skill.');
  // Teaching follows the measured current system; multi-row scores keep their
  // measured Y and are never flattened into a constant page midpoint.
  if(teaching&&(!base.timeline.focusPath?.length||base.timeline.focusPath.length!==base.timeline.durationInFrames))throw failure('TEACHING_FOCUS_PATH_REQUIRED','TeachingLandscape needs a complete measured focus path','Prepare an unmodified full score timeline first.');
@@ -108,7 +119,8 @@ export function deriveSceneProps(base,direction,presets,{audioSrc,scoreSrc,pipel
   const timeline={...base.timeline,focusPath,...(teaching?{systemBands:teachingSystemBands(focusPath,base.timeline.scoreHeight)}:{})};
   const props={...base,timeline,scoreSrc:scoreSrc??base.scoreSrc,aspectRatio:d.aspectRatio,cameraMode:d.cameraMode,theme:d.theme,texture:d.texture,pipeline:d.pipeline,typographyStyle:d.typography,titleScale:d.titleScale,showProgress:true,camera:{scale:d.camera.scale,rotateX:d.camera.rotateX,rotateZ:d.camera.rotateZ},rightStyle:hand('rightStyle'),leftStyle:hand('leftStyle'),vignette:false,backgroundScene:d.theme==='deep-sapphire'?'deep-sapphire':'none',overlay:d.avatar.kind==='asset'?{enabled:true,src:d.avatar.src,kind:d.avatar.media,transparent:true,...(d.avatar.media==='video'?{loopFrames:300}:{})}:{enabled:false}};
  if(audioSrc!==undefined){if(audioSrc)props.audioSrc=audioSrc;else delete props.audioSrc;}
- if(teaching)props.visualPreset='TeachingLandscape';else delete props.visualPreset;
+ if(teaching||isJianpuPreset(d.presetId))props.visualPreset=d.presetId;else delete props.visualPreset;
+ if(d.presetId==='JianpuPaperCut')props.showProgress=false;
  if(d.cameraMode==='portrait-runway')props.runwayCamera={...(base.runwayCamera??{}),introFrames:75,leadIn:-55,startScale:1.18,settledScale:1.18,scaleMultiplier:1.25,stretchX:1.45};else delete props.runwayCamera;
  return props;
 }
@@ -118,7 +130,7 @@ export function productionFromDirection({base,direction,savedAt,id,sourceProps,p
  if(!props)props=deriveSceneProps({timeline:{durationInFrames:1,focusPath:[{focusX:0,focusY:0}]}},d,presets);
  const origin=base.origin??'workbench';
  if(!DIRECTION_ORIGINS.has(origin))throw failure('DIRECTION_ORIGIN_INVALID',String(origin),'Use the actual Agent or workbench entry.');
- return {...base,schema:'aiyoupu-production/v2',preset:d.presetId,confirmationQuote:origin==='agent'?'Agent 方向 '+id+'：'+d.presetId:'用户在工作台保存方向 '+id+'：'+d.presetId,messageRef:(origin==='agent'?'agent-direction:':'workbench:')+id,aspectRatio:d.aspectRatio,theme:d.theme,rightColor:'#b895ff',leftColor:'#E95514',avatar:d.avatar.kind==='asset'?{kind:'asset',src:d.avatar.src}:{kind:'none'},milestone:'first-four-pilot',visual:{...base.visual,cameraMode:d.cameraMode,texture:d.texture,pipeline:d.pipeline,typographyStyle:d.typography,showProgress:true,motionFx:{trailFrames:d.motionFx==='pulse-only'?0:14,taperTrail:d.motionFx!=='pulse-only',followChordNotes:true,rippleRing:false,rippleFrames:0,rippleOpacity:0,inactiveNoteOpacity:0},camera:{...d.camera},rightStyle:props.rightStyle,leftStyle:props.leftStyle,...(props.runwayCamera?{runwayCamera:props.runwayCamera}:{})},workbench:{directionId:id,savedAt,sourceProps,kind:'visual_direction_record',origin,notAnApproval:true,requiresNewKeyframeApproval:true}};
+ return {...base,schema:'aiyoupu-production/v2',preset:d.presetId,confirmationQuote:origin==='agent'?'Agent 方向 '+id+'：'+d.presetId:'用户在工作台保存方向 '+id+'：'+d.presetId,messageRef:(origin==='agent'?'agent-direction:':'workbench:')+id,aspectRatio:d.aspectRatio,theme:d.theme,rightColor:'#b895ff',leftColor:'#E95514',avatar:d.avatar.kind==='asset'?{kind:'asset',src:d.avatar.src}:{kind:'none'},milestone:'first-four-pilot',visual:{...base.visual,cameraMode:d.cameraMode,texture:d.texture,pipeline:d.pipeline,typographyStyle:d.typography,showProgress:props.showProgress,motionFx:{trailFrames:d.motionFx==='pulse-only'?0:14,taperTrail:d.motionFx!=='pulse-only',followChordNotes:true,rippleRing:false,rippleFrames:0,rippleOpacity:0,inactiveNoteOpacity:0},camera:{...d.camera},rightStyle:props.rightStyle,leftStyle:props.leftStyle,...(props.runwayCamera?{runwayCamera:props.runwayCamera}:{})},workbench:{directionId:id,savedAt,sourceProps,kind:'visual_direction_record',origin,notAnApproval:true,requiresNewKeyframeApproval:true}};
 }
 export function smoothFocus(focusPath=[],dx,dy){return focusPath.map(p=>({...p,focusX:p.focusX+dx,focusY:p.focusY+dy}));}
 /** Replace a short system transition with a longer smoothstep while preserving

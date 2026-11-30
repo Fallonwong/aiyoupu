@@ -6,7 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {failure} from './audio.mjs';
-import {preparePreview,validatePreparedPreview,previewManifest,extractPresets,materializeDirection,deriveJob,renderStill,directionPrompt,DIRECTION_SCHEMA,PREVIEW_SCHEMA} from './direction-engine.mjs';
+import {preparePreview,validatePreparedPreview,previewManifest,extractPresets,materializeDirection,deriveJob,renderStill,directionPrompt,DIRECTION_SCHEMA,PREVIEW_SCHEMA,presetsForTimeline} from './direction-engine.mjs';
 import {engraveMusicXML,midiToMusicXML} from './workbench-engrave-bridge.mjs';
 import {buildReadingCamera} from './reading-camera.mjs';
 
@@ -63,7 +63,7 @@ export async function directionMain(sub,argv=process.argv.slice(2)){
  }
  if(sub==='inspect'){
   const preview=path.resolve(need(a,'preview')),p=previewManifest(preview),presets=extractPresets(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'));
-  return {status:'preview_ready',preview,title:p.title,subtitle:p.subtitle,noteCount:p.timeline.events.reduce((n,e)=>n+(e.notes?.length??0),0),eventCount:p.timeline.events.length,durationInFrames:p.timeline.durationInFrames,fps:p.timeline.fps,audio:!!p.audio,presets:presets.presets.map(x=>x.id)};
+  return {status:'preview_ready',preview,title:p.title,subtitle:p.subtitle,noteCount:p.timeline.events.reduce((n,e)=>n+(e.notes?.length??0),0),eventCount:p.timeline.events.length,durationInFrames:p.timeline.durationInFrames,fps:p.timeline.fps,audio:!!p.audio,presets:presetsForTimeline(presets.presets,p.timeline).map(x=>x.id)};
  }
  if(sub==='save'){
   const preview=path.resolve(need(a,'preview')),direction=parseDirectionSpec(a.direction);
