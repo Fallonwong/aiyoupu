@@ -34,7 +34,7 @@ The Agent conversation is the default human content gate: show the actual review
 
 ## Numbered-notation image input
 
-After the score is approved, `jianpu prepare` builds three horizontal directions, `JianpuClassic` (default), `JianpuDualHill`, and `JianpuPaperCut`. Use the CLI or select one in the workbench. To add the two new layouts to a v2.4.0 preview, prepare a new preview from its existing approved proof and matching audio evidence. See [Jianpu presets](references/jianpu-json.md#jianpu-presets).
+After the score is approved, `jianpu prepare` builds three horizontal directions, `JianpuClassic` (default), `JianpuDualHill`, and `JianpuPaperCut`. Use the CLI or select one in the workbench. To add the two new layouts to an older preview, prepare a new preview from its existing approved proof and matching audio evidence. See [Jianpu presets](references/jianpu-json.md#jianpu-presets).
 
 Use [the JianpuJSON image path](references/jianpu-json.md#phase-3-image-path) to prepare source crops, read each written measure with Agent vision, and audit the draft. Stop for an unreadable tonic or meter. Show the original and the full SVG comparison, flag unresolved symbols with their source locations, and wait for an actual score approval. Keep the frozen JianpuJSON as the notation and layout source through the existing direction, keyframe and audio review workflow.
 

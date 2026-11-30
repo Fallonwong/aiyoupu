@@ -8,7 +8,8 @@
     "typescript": "5.9.3"
   },
   "repository": "https://github.com/Fallonwong/aiyoupu",
-  "releaseStatus": "local",
+  "releaseStatus": "stable",
+  "releaseDate": "2026-11-30",
   "files": {
     ".gitattributes": {
       "bytes": 170,
@@ -23,16 +24,16 @@
       "sha256": "c07fdf1d0f858a39eb13c35ddeb7fec4a49148eb395f28c99d8adf1780d1eecc"
     },
     "README.md": {
-      "bytes": 7208,
-      "sha256": "2816f2f81e7ff83908519a04332ce1e91b7a9cb91af1d9792cf4d8603749e904"
+      "bytes": 7462,
+      "sha256": "96b74e38f3f631bd6cd463daaa10277e1fd429c64a8a7666fe61e50e9f18f1f6"
     },
     "README_使用说明.md": {
       "bytes": 3835,
-      "sha256": "0de8c4f7e8e5fb67c15901dc414f192da13af35213d65187a22611dd1351bd7f"
+      "sha256": "d883ee617192117962dca12fda694aaadf16fa5cef663fc406c577174c9863b4"
     },
     "SKILL.md": {
       "bytes": 16932,
-      "sha256": "3545174e6fa3a6a99d7859e1c43984d0dc0dc2a3571615a705e14d01d85aac61"
+      "sha256": "9216a6a603e968741c7bcc5cff8ea7fecb50ac8b89967b700c197e9f9ecc9026"
     },
     "agents/openai.yaml": {
       "bytes": 489,

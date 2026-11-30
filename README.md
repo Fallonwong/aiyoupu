@@ -54,7 +54,7 @@
 
 ## 快速开始
 
-1. 从[下载页](https://github.com/Fallonwong/aiyoupu/releases/tag/v2.4.0)下载 `aiyoupu-2.4.0.zip`。
+1. 从[下载页](https://github.com/Fallonwong/aiyoupu/releases/tag/v2.4.1)下载 `aiyoupu-2.4.1.zip`。
 2. 解压后，将 `aiyoupu` 文件夹放入所用 Agent 的 Skill 目录。不同 Agent 的安装位置见[使用指南](README_使用说明.md)。
 3. 开启新对话，提供素材，并告诉 Agent：
 
@@ -91,6 +91,11 @@
 
 
 ## 更新记录
+
+**v2.4.1（2026-11-30）**
+
+- 新增三款简谱预设：经典石板灰、暖橙双山丘、暖纸剪纸，可在工作台切换，并用命令行或工作台保存方向。
+- 工作台为简谱单独分组展示预设，切换时保留播放位置。
 
 **v2.4.0（2026-11-28）**
 
