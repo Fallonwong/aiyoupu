@@ -11,7 +11,8 @@ import {compilePerformance} from './music.mjs';
 import {buildReadingCamera} from './reading-camera.mjs';
 import {mappedTimeline, timelineFromMap, validateMappedNotation} from './performance-map.mjs';
 import {masterAudio, renderScoreAudio, validateAudioEvidence} from './audio-production.mjs';
-import {preparePreview} from './direction-engine.mjs';
+import {preparePreview,extractPresets,normalizeDirection} from './direction-engine.mjs';
+import {buildJianpuPresentation, isJianpuPreset} from './jianpu-presentation.mjs';
 import {isMain} from './entry.mjs';
 import {auditJianpuImage, cropJianpuImage, validateImageAudit} from './jianpu-image.mjs';
 
@@ -97,6 +98,9 @@ export function validateJianpuBind({reportFile, timeline, score, approval, layou
       layout.producer.runId !== hash(data.svg).slice(0,20) || layout.mapping.some(item =>
         data.layout.positions.get(timeline.events[item.eventIndex]?.notes[item.noteIndex]?.id)?.svgId !== item.svgId)) {
     fail('JIANPU_PROOF_STALE', 'Bound assets differ from the frozen JianpuJSON and proof.');
+  }
+  if (timeline.jianpuPresentation && hashObject(timeline.jianpuPresentation) !== hashObject(buildJianpuPresentation(data.check.score, timeline))) {
+    fail('JIANPU_PRESENTATION_STALE', 'Reprepare the visual pages from the approved Jianpu proof and timing.');
   }
   validateMappedNotation(timeline, data.check);
   const review = sameApproval(data, approval);
@@ -192,8 +196,17 @@ export function jianpuMain(argv) {
     }
     map = options.map ? read(options.map) : idealMap(data.check, data.symbolic, {audio, evidence:receipt, leadSeconds:evidence.mix?.leadSeconds});
   } else map = idealMap(data.check, data.symbolic);
-  const timeline = makeTimeline(data, audio, map, Number(options['row-pan-scale'] ?? 1));
+  const timeline = makeTimeline(data, audio, map, Number(options['row-pan-scale'] ?? 1.25));
   validateMappedNotation(timeline, data.check);
+  timeline.jianpuPresentation = buildJianpuPresentation(data.check.score, timeline);
+  const skillRoot=path.resolve(import.meta.dirname,'..');
+  const presets=extractPresets(skillRoot).presets;
+  const rawDirection=options.direction?read(options.direction):{presetId:'JianpuClassic'};
+  const direction=normalizeDirection(rawDirection,presets,{pipelineAvailable:false});
+  const focusX=isJianpuPreset(direction.presetId)?0:direction.camera.focusX??0,focusY=isJianpuPreset(direction.presetId)?0:direction.camera.focusY??0;
+  timeline.focusPath=timeline.focusPath.map(point=>({...point,focusX:point.focusX+focusX,focusY:point.focusY+focusY}));
+  const previewDirection=structuredClone(rawDirection);
+  if(previewDirection.camera){previewDirection.camera.focusX=0;previewDirection.camera.focusY=0;}
   const layout = {geometryMethod:'browser-native-svg/v1', scoreSha256:hash(data.svg), timelineSha256:hashObject(timeline),
     producer:{tool:'JianpuJSON layout + Chromium getBBox',runId:hash(data.svg).slice(0,20)},
     mapping:timeline.events.flatMap((event, eventIndex) => event.notes.map((note, noteIndex) => ({
@@ -202,8 +215,8 @@ export function jianpuMain(argv) {
   write(path.join(out,'timeline.json'), timeline);
   write(path.join(out,'layout.json'), layout);
   return preparePreview({timeline, score:data.svg, audio, title:options.title ?? data.check.score.title,
-    subtitle:options.subtitle ?? '', direction:options.direction ? read(options.direction) : undefined,
-    out:path.join(out,'direction'), skillRoot:path.resolve(import.meta.dirname,'..')});
+    subtitle:options.subtitle ?? '', direction:previewDirection,
+    out:path.join(out,'direction'), skillRoot});
 }
 
 if (isMain(import.meta.url)) {

@@ -5,7 +5,7 @@ description: Make piano-score videos with original two-hand leaps, glow trails a
 
 # AI有谱 V2.4
 
-The V2.0 rename introduced AI有谱: use $aiyoupu, the aiyoupu CLI, and Aiyoupu composition/component names. This package is v2.4.0. The Jianpu image-to-video workflow is new in this release. Each new song still requires its own content reviews before delivery. Old task files remain frozen and require explicit migration to new files. Read [migration and invalidated references](history/migration-v2/migration-guide.md). The new camera path applies to newly prepared directions; existing saved jobs stay frozen. For configurations read [visual presets](references/visual-presets.md); for continuous geometry read [score-strip](references/score-strip.md).
+The V2.0 rename introduced AI有谱: use $aiyoupu, the aiyoupu CLI, and Aiyoupu composition/component names. This package is v2.4.1. Each new song still requires its own content reviews before delivery. Old task files remain frozen and require explicit migration to new files. Read [migration and invalidated references](history/migration-v2/migration-guide.md). For configurations read [visual presets](references/visual-presets.md); for continuous geometry read [score-strip](references/score-strip.md).
 
 
 For flat 16:9 teaching read [TeachingLandscape](references/teaching-landscape-v2.md) and use the V2 config/resolver/scene files. For title-only requests read [public score discovery](references/public-score-sources-v2.md). Workbench export requires both source approvals. Preserve the historical 14 kept / 12 retired options and old defaults. The Songbie source pilot was approved in the previous generation; its renamed V2 preview still needs actual V2 keyframe review and is not an authoritative arrangement. No license is assigned until the owner explicitly decides.
@@ -33,6 +33,8 @@ After a direction is saved, run `direction derive --direction <saved-direction.j
 The Agent conversation is the default human content gate: show the actual review material and quote the user's real response. An optional local page may be opened separately with `aiyoupu workbench review --request <review/request.json>` on another port only when every required item can be displayed; the score stage also records the audio choice. It is not part of the direction console, and its click credential still binds the actual displayed content. If the page cannot show all required content, use the Agent conversation instead.
 
 ## Numbered-notation image input
+
+After the score is approved, `jianpu prepare` builds three horizontal directions, `JianpuClassic` (default), `JianpuDualHill`, and `JianpuPaperCut`. Use the CLI or select one in the workbench. To add the two new layouts to a v2.4.0 preview, prepare a new preview from its existing approved proof and matching audio evidence. See [Jianpu presets](references/jianpu-json.md#jianpu-presets).
 
 Use [the JianpuJSON image path](references/jianpu-json.md#phase-3-image-path) to prepare source crops, read each written measure with Agent vision, and audit the draft. Stop for an unreadable tonic or meter. Show the original and the full SVG comparison, flag unresolved symbols with their source locations, and wait for an actual score approval. Keep the frozen JianpuJSON as the notation and layout source through the existing direction, keyframe and audio review workflow.
 

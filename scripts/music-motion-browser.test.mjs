@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
-import {extractPresets,deriveSceneProps} from './workbench-core.mjs';
+import {extractPresets,deriveSceneProps,presetsForTimeline} from './workbench-core.mjs';
 const require=createRequire(import.meta.url);
 const puppeteerPath=[process.env.AIYOUPU_PUPPETEER_CORE,'E:/remotion-workspace/.cache/aiyoupu-v200/workbench-original/node_modules/puppeteer-core'].find(p=>p&&fs.existsSync(p));
 const browserPath=[process.env.AIYOUPU_BROWSER,'E:/remotion-workspace/node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64/chrome-headless-shell.exe'].find(p=>p&&fs.existsSync(p));
@@ -22,7 +22,7 @@ try {
    {hand:'right',frame:0,x:200,y:200,notes:[note(200,{tieStart:true})]},
    {hand:'right',frame:30,x:400,y:200,notes:[note(400,{tieStop:true,attack:false})]},
    {hand:'right',frame:60,x:600,y:200,notes:[note(600)]}]};
- for(const preset of presets)for(const motionFx of preset.id==='TeachingLandscape'?['converge-arc']:['converge-arc','pulse-only']){
+ for(const preset of presetsForTimeline(presets,timeline))for(const motionFx of preset.id==='TeachingLandscape'?['converge-arc']:['converge-arc','pulse-only']){
   const props=deriveSceneProps({timeline,scoreSrc:'assets/score.svg'}, {presetId:preset.id,motionFx},presets,{pipelineAvailable:true});
   const portrait=props.aspectRatio==='9:16';
   await page.evaluate(config=>window.__setPlayerConfiguration(config),{props,width:portrait?1080:1920,height:portrait?1920:1080,durationInFrames:91,fps:30,remount:true});

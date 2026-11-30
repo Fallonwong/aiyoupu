@@ -1,6 +1,6 @@
 {
   "name": "aiyoupu",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "license": "UNASSIGNED_BY_OWNER_REQUEST",
   "baseline": {
     "remotion": "4.0.515",
@@ -8,8 +8,7 @@
     "typescript": "5.9.3"
   },
   "repository": "https://github.com/Fallonwong/aiyoupu",
-  "releaseStatus": "stable",
-  "releaseDate": "2026-11-28",
+  "releaseStatus": "local",
   "files": {
     ".gitattributes": {
       "bytes": 170,
@@ -28,12 +27,12 @@
       "sha256": "2816f2f81e7ff83908519a04332ce1e91b7a9cb91af1d9792cf4d8603749e904"
     },
     "README_使用说明.md": {
-      "bytes": 3562,
-      "sha256": "a41a7f449e8b6d7b2dc67bb1ffb0537e2e2627fd2eda66be0a8f837021df9d8d"
+      "bytes": 3835,
+      "sha256": "0de8c4f7e8e5fb67c15901dc414f192da13af35213d65187a22611dd1351bd7f"
     },
     "SKILL.md": {
-      "bytes": 16690,
-      "sha256": "9a736e54d0704af6c6f6bab007eae41cf0ffa6cd8a7c86a2b90c6b1d0a853a5d"
+      "bytes": 16932,
+      "sha256": "3545174e6fa3a6a99d7859e1c43984d0dc0dc2a3571615a705e14d01d85aac61"
     },
     "agents/openai.yaml": {
       "bytes": 489,
@@ -132,8 +131,8 @@
       "sha256": "6ea851eeb25229b98a81fe769066ddc31a4d508de4ad2c6524bcb21e5a3a4867"
     },
     "components/AiyoupuScoreSceneV2.tsx": {
-      "bytes": 10727,
-      "sha256": "81c13fd8f3fd502e2887e74fb5e21819c620d9a15d26c0ca21233a0e7bd88b01"
+      "bytes": 11366,
+      "sha256": "366253bdb347f12b7c6dc5f7ee88c1ab851dafbe456b5998a536007acedabf7a"
     },
     "components/CosmicNebula.tsx": {
       "bytes": 9179,
@@ -142,6 +141,18 @@
     "components/DeepSapphire.tsx": {
       "bytes": 2924,
       "sha256": "9dc6fbab86811087b1add76656dc1b52e9fbccc4f93f94ab5486bfe84ef52ae1"
+    },
+    "components/JianpuFlipDashboard.tsx": {
+      "bytes": 16580,
+      "sha256": "02e90473ef5bcfd273d0abceca614b67cd5ba1e8720ab6d0766174a3ead7bc0f"
+    },
+    "components/JianpuPaperCutScene.tsx": {
+      "bytes": 13257,
+      "sha256": "6bfa291bca106e8b9a2a65ee00f22107f446ae3c0a0367ccbc773591b249eb27"
+    },
+    "components/JianpuPresetScene.tsx": {
+      "bytes": 4167,
+      "sha256": "42649b56a17b30554066976378ac5b00ea445fd3487c1dc86ae3ab5b06987eb6"
     },
     "components/ScoreCameraPresets.ts": {
       "bytes": 2477,
@@ -152,16 +163,16 @@
       "sha256": "238fad333e3469cdbc3b21deea0927c53d7e9054f0b6ca4a4408766c63c5820f"
     },
     "components/ScoreNoteLeap.tsx": {
-      "bytes": 9350,
-      "sha256": "0e6087f4019d56028416c6a67f316b986f83709054d5ca511b11c831a5fca0bf"
+      "bytes": 9458,
+      "sha256": "47908534c33cfca61982c2e68f43a61c67c1dc4fbe6717041e996c556f65f79b"
     },
     "components/ScoreVideoConfig.ts": {
       "bytes": 8904,
       "sha256": "fb9810aacb32a1339f3f1fec5e615f401c5b9b151024d62cbee27433a73a275e"
     },
     "components/ScoreVideoConfigV2.ts": {
-      "bytes": 1493,
-      "sha256": "8886452d4d6f94eb3427db167b3bc95fffaf62acc44fe6acc8c709097f87bb22"
+      "bytes": 3000,
+      "sha256": "74d23c43d4e733b09744bddcc50806c584c76827e3b0108dbe5607ef954fee97"
     },
     "components/SunsetOcean.tsx": {
       "bytes": 9972,
@@ -176,8 +187,8 @@
       "sha256": "14faff2e2624a8921e6bf5f4383e23685a95c0771e62ba80c3ab72ff6d6be5cb"
     },
     "components/resolveScoreVideoConfigV2.ts": {
-      "bytes": 3107,
-      "sha256": "e1145d579bb0b57c15bef6b0ae26bb6d18521cbe432b4747cf50fd6ea02be7cd"
+      "bytes": 3789,
+      "sha256": "ca29a4897eb40d876278d1197c0a7870a9e3117845c1a86b07dd4ec543df5fd1"
     },
     "examples/agent-prompts.md": {
       "bytes": 3386,
@@ -268,8 +279,8 @@
       "sha256": "4ac39539275731e5823f05f38ebbe6c57c3793cd95b137b82f8cd3870090f4e8"
     },
     "references/jianpu-json.md": {
-      "bytes": 9353,
-      "sha256": "efde31930e4a0e4676eecc25ee0c732390904d8a264c1036d29593dd99c245b8"
+      "bytes": 10619,
+      "sha256": "f812fba2f0a7009df08555c3a1e1272eea07cc93a1a29dcecd7b5cf2af6833a5"
     },
     "references/jianpu.schema.json": {
       "bytes": 12559,
@@ -340,8 +351,8 @@
       "sha256": "01617a232a24bf94122cc6d76f53a03d91e62492a89d527e220cdd51c705ec18"
     },
     "scripts/aiyoupu.mjs": {
-      "bytes": 49362,
-      "sha256": "646e7501e1012640b4ea4728f39893a53bf242362284862b0e7eb6ad70289d0a"
+      "bytes": 49404,
+      "sha256": "dfe02d8c39281313e79dd63457ea0fa38d60617e1d8c29ab8f51d24ab99f89ce"
     },
     "scripts/audio-analysis.py": {
       "bytes": 11394,
@@ -368,20 +379,20 @@
       "sha256": "7225c92094e0ae038bf018d732539dccef1edb54438f8793dfa12c9d11e45ab5"
     },
     "scripts/build-workbench.mjs": {
-      "bytes": 1434,
-      "sha256": "bfd1658687784b090ee87fbcec5a65ddc226444265e3c6700bc4cd6f0c4db532"
+      "bytes": 1442,
+      "sha256": "013b31da7706c04a8229fa69876cba35049632fd12e7c05cb734e303776bac35"
     },
     "scripts/camera-path.mjs": {
       "bytes": 2153,
       "sha256": "73eea33f7de50f5322f67930e85f5ebd482908229e20b7928d1fb836745334ba"
     },
     "scripts/direction-cli.mjs": {
-      "bytes": 7740,
-      "sha256": "aee5ff7a296e079595dffab60d48ba29de1c9a70807c6b90dad45097c217abeb"
+      "bytes": 7790,
+      "sha256": "1100866b080fc85cc69cba569a08db8a48eee7a29322c4bd623b1948c0fb7241"
     },
     "scripts/direction-engine.mjs": {
-      "bytes": 22152,
-      "sha256": "800ad6a1f6cd354a20b272a7d150d9b955d72ef8ba5899c2a967b26a8932d582"
+      "bytes": 22358,
+      "sha256": "652c97f19074dbfc34ddafac8d4476666f7891d9c4ebc4bf273fcf7719c5224a"
     },
     "scripts/doctor.mjs": {
       "bytes": 4014,
@@ -443,13 +454,17 @@
       "bytes": 14162,
       "sha256": "5cc4daaa9d5a223886562f73d4884c17a9109deb17c7d80609a3003178718089"
     },
+    "scripts/jianpu-presentation.mjs": {
+      "bytes": 4793,
+      "sha256": "ac8b92bf95305599e7659ea7c73b4dfb20c3b17cac2e13b1aa8b823c7912bc68"
+    },
     "scripts/jianpu-symbolic.mjs": {
       "bytes": 5800,
       "sha256": "90ff6d2d5ebe5789c39185f1d41926c3d92a11b11b8f54e3864f3bf9d7071020"
     },
     "scripts/jianpu.mjs": {
-      "bytes": 14055,
-      "sha256": "3771c61d0f4a0ecb3073511fdccbc2a557a635b3054c7f9e8539d20973ed33c8"
+      "bytes": 15157,
+      "sha256": "91790ab31d698b097bd7dd60632dd2409ae9b907a0f0191e17fb51ddfa2492b7"
     },
     "scripts/midi.mjs": {
       "bytes": 5690,
@@ -484,8 +499,8 @@
       "sha256": "564e18796b50b33dec1e94645d72c086ce1c0bb5b18879b119d89d778c4f7c71"
     },
     "scripts/quality-v2.mjs": {
-      "bytes": 13590,
-      "sha256": "0115701c190c76f6736348c83600aaf508ee3024e2644c0cfeb90e2bd9af4297"
+      "bytes": 14565,
+      "sha256": "ab09ea8eb3414e2e8e29632f5205629435ec05817c97493b13fc4e62df0d39af"
     },
     "scripts/quality.mjs": {
       "bytes": 11382,
@@ -524,8 +539,8 @@
       "sha256": "7f3bfd769805fc8b66c1991c5eb5dbc11e1dc61c4012ebe06766d8c6f0e5b6ae"
     },
     "scripts/workbench-core.mjs": {
-      "bytes": 21880,
-      "sha256": "73a7a3ab0b6baa230ffb460b6d62cab41443785436bb2093ff7d07aacfcd6283"
+      "bytes": 23014,
+      "sha256": "5fe61501538bfc13ff6420f6f4ac5d3e117c9bff94a80de22c5df3e4b261acee"
     },
     "scripts/workbench-engrave-bridge.mjs": {
       "bytes": 4414,
@@ -552,12 +567,12 @@
       "sha256": "4ef8cfa25912c4a0a3934d9d57aa7476997a1609140d177f14b10f36cec35bee"
     },
     "workbench/README-工作台.md": {
-      "bytes": 4191,
-      "sha256": "7a2c1b67f77e06135609d4e0b39b112f5d0c0c8107bed6f32f157ff8138ab829"
+      "bytes": 4220,
+      "sha256": "5ccdaa3eb404793ed4432b4b9c15eeed1eddfc19573ebbcab619db93bc85c345"
     },
     "workbench/app.js": {
-      "bytes": 18258,
-      "sha256": "db77cf8cd38a00f099384637f52cd3eb6461754810c8bfe228bee0f84720664e"
+      "bytes": 19800,
+      "sha256": "2c803a38cd9514fd7f55f81b550f0cb30dbecb3ca94a91e42e7fbd7d2c31ae71"
     },
     "workbench/brand-logo.png": {
       "bytes": 877561,
@@ -620,16 +635,16 @@
       "sha256": "c06ff641e2be141e099636edfcc75f656d7af8624ac348e76ad0274553dc64ba"
     },
     "workbench/index.html": {
-      "bytes": 11939,
-      "sha256": "a3f8c484acca9432d382fbbfa4831a67072fbbe87c57172642570ed1852909a0"
+      "bytes": 11958,
+      "sha256": "eab18737adb806ecae49b264d589188b5a3be6c7f1fa953ff89eab374cfef6df"
     },
     "workbench/local-assets.example.json": {
       "bytes": 188,
       "sha256": "e32e4d3077a764899b1bf2f26e95fcc1d85787d0964d20eebdd1c951f05fcb4c"
     },
     "workbench/react-bundle.js": {
-      "bytes": 601347,
-      "sha256": "44116332901c90139d8632c58f58880a9f85d3163bb749c8d5bf73ffe2beb2dc"
+      "bytes": 623005,
+      "sha256": "67a09a88ba9522edb43aca89c6ab1e1d4db37c1d9c36dad0b10a15964f56008b"
     }
   },
   "displayName": "AI有谱",

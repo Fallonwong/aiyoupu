@@ -43,3 +43,16 @@ Ties and slurs retain written identities and are compiled by the existing music-
 4. Open `AUDIT/comparison.html` and show original and proof together. Run `aiyoupu jianpu proof --source AUDIT/score.jianpu.json --image-audit AUDIT/image-audit.json --out PROOF`, then `aiyoupu jianpu review --proof PROOF --out REVIEW`. This fingerprints the original image, crops manifest, recognized score and exact displayed comparison. Obtain a real score approval before continuing with the same Phase 2 playback flow. Use `bind --source-type jianpu-image` and keep the image audit in the quality packet and its frozen evidence.
 
 The deterministic audit verifies source coverage, anchor integrity and per-voice timing. Whole-score human review confirms the musical reading against the source. Each incoming image has its own capture, review and approval.
+## Jianpu presets
+
+These three 16:9 presets use the reviewed Jianpu image or JianpuJSON and its matched performance timeline.
+
+| Direction ID | Workbench name | Presentation |
+|---|---|---|
+| `JianpuClassic` | 简谱经典石板灰 | Original engraving with camera tracking and purple and orange notehead glows |
+| `JianpuDualHill` | 简谱暖橙双山丘 | Continuous numbered notation with two curved lanes, keyboard markers and playback progress |
+| `JianpuPaperCut` | 简谱暖纸剪纸 | Warm paper, up to three measures per page, raised glyphs and leaping lights |
+
+Run `jianpu prepare` with the reviewed proof and matched audio. Open the returned preview in the workbench, or save a direction with `{"presetId":"JianpuPaperCut"}` (substitute the desired ID). Derive the direction with the v2.4.1 runtime. The approved proof SVG and its note mapping remain the binding source. The two new layouts use pages engraved from the same checked notation.
+
+For a v2.4.0 preview, run `jianpu prepare` again in a new folder with the same reviewed proof, score approval and matching audio evidence. Use the resulting layout evidence with the new direction. For rendering, use an updated runtime in a new folder and reuse existing compatible dependencies where available.

@@ -16,6 +16,11 @@ let pendingValidate = null;
 
 const $ = id => document.getElementById(id);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const jianpuStyles = {
+  JianpuClassic: '石板灰 · 双手逐音光点',
+  JianpuDualHill: '暖橙暗底 · 双山丘滑谱',
+  JianpuPaperCut: '暖纸白 · 剪纸浮起和紫橙跳光',
+};
 const formatTime = f => {
   const fps = state?.fps || 30;
   return `${String(Math.floor(f / fps / 60)).padStart(2, '0')}:${String(Math.floor(f / fps % 60)).padStart(2, '0')}`;
@@ -79,7 +84,11 @@ function setPreset(id) {
 function fillPresetButtons() {
   const box = $('presets');
   box.replaceChildren();
-  for (const p of state.presets.filter(p => p.cameraMode !== 'portrait-runway')) {
+  const visible = state.presets.filter(p => p.cameraMode !== 'portrait-runway');
+  const jianpu = visible.filter((preset) => jianpuStyles[preset.id]);
+  const standard = visible.filter((preset) => !jianpuStyles[preset.id]);
+  $('presetHeading').textContent = jianpu.length ? '简谱预设' : '方向预设';
+  for (const p of jianpu.length ? jianpu : standard) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'preset';
@@ -88,7 +97,7 @@ function fillPresetButtons() {
     const label = document.createElement('span');
     label.textContent = (state.names?.[p.id] || p.id).replace(/^AI有谱 · /, '');
     const small = document.createElement('small');
-    small.textContent = `${p.aspectRatio} · ${p.id}`;
+    small.textContent = jianpuStyles[p.id] ?? `${p.aspectRatio} · ${p.id}`;
     button.append(label, small);
     const unavailable = p.cameraMode === 'portrait-runway' && !state.pipelineAvailable;
     button.disabled = unavailable;
@@ -99,11 +108,16 @@ function fillPresetButtons() {
   }
   const select = $('presetSelect');
   select.replaceChildren();
-  for (const p of state.presets.filter(p => p.cameraMode !== 'portrait-runway')) {
-    const option = new Option((state.names?.[p.id] || p.id).replace(/^AI有谱 · /, ''), p.id);
-    option.disabled = p.cameraMode === 'portrait-runway' && !state.pipelineAvailable;
-    select.add(option);
-  }
+  const addOptions = (target, presets) => presets.forEach((p) =>
+    target.append(new Option((state.names?.[p.id] || p.id).replace(/^AI有谱 · /, ''), p.id)));
+  if (jianpu.length) {
+    for (const [label, presets] of [['简谱预设', jianpu], ['通用预设', standard]]) {
+      const group = document.createElement('optgroup');
+      group.label = label;
+      addOptions(group, presets);
+      select.append(group);
+    }
+  } else addOptions(select, standard);
   select.onchange = () => selectPresetOrExplain(select.value);
   for (const option of [...$('cameraMode').options]) {
     if (option.value === 'portrait-runway') option.remove();
@@ -117,19 +131,27 @@ function paint() {
   $('titleScale').value = direction.titleScale;
   $('titleScaleVal').textContent = `${Number(direction.titleScale).toFixed(2)}×`;
   const teaching = direction.presetId === 'TeachingLandscape';
+  const jianpu = jianpuStyles[direction.presetId];
+  const landscapeOption = $('cameraMode').querySelector('[value="landscape-classic"]');
+  landscapeOption.textContent = direction.presetId === 'JianpuDualHill' ? '横向滑谱' :
+    direction.presetId === 'JianpuPaperCut' ? '三小节分页' : '横屏跟谱';
   // Keep flat projection and teaching typography fixed; zoom and focal shift
   // are valid framing choices and remain adjustable.
-  for (const id of ['aspectRatio', 'theme', 'texture', 'typography', 'cameraMode', 'motionFx', 'rotateX', 'rotateZ', 'titleScale']) $(id).disabled = teaching;
+  for (const id of ['aspectRatio', 'theme', 'texture', 'typography', 'cameraMode', 'motionFx', 'rotateX', 'rotateZ', 'titleScale']) $(id).disabled = teaching || !!jianpu;
   $('motionFx').value = teaching ? 'converge-arc' : direction.motionFx;
-  $('scale').disabled = false;
+  for (const key of ['scale', 'focusX', 'focusY']) $(key).disabled = !!jianpu;
   for (const key of ['scale', 'rotateX', 'rotateZ', 'focusX', 'focusY']) {
     $(key).value = direction.camera[key];
     $(key + 'Val').textContent = key === 'scale' ? Number(direction.camera[key]).toFixed(2) : direction.camera[key];
   }
   for (const option of $('cameraMode').options) option.disabled = option.value === 'portrait-runway' && !state.pipelineAvailable;
-  $('presetStatus').textContent = `${direction.aspectRatio} · ${direction.cameraMode} · ${direction.pipeline}`;
+  $('presetStatus').textContent = jianpu ? `16:9 · ${jianpu}` : `${direction.aspectRatio} · ${direction.cameraMode} · ${direction.pipeline}`;
   const multi = multiSystem();
-  $('compatHint').textContent = teaching ? `教学预设固定白纸与 14 帧合流跃动${multi ? '；多行谱按当前行缓冲换行' : ''}。缩放与焦点可调。` : direction.cameraMode === 'portrait-runway' ? '跑道需要连续谱带。' : direction.cameraMode === 'landscape-classic' ? '横屏全页跟谱。' : '竖屏动态聚焦。';
+  $('compatHint').textContent = jianpu ? (direction.presetId === 'JianpuPaperCut' ? '每页最多三小节，触键时音符浮起。' : direction.presetId === 'JianpuDualHill' ? '简谱沿紫、橙两条山丘横向推进。' : '紫橙光点沿原简谱逐音跳动。') :
+    teaching ? `教学预设固定白纸与 14 帧合流跃动${multi ? '；多行谱按当前行缓冲换行' : ''}。缩放与焦点可调。` : direction.cameraMode === 'portrait-runway' ? '跑道需要连续谱带。' : direction.cameraMode === 'landscape-classic' ? '横屏全页跟谱。' : '竖屏动态聚焦。';
+  if (state.timeline?.symbolic?.playback?.kind === 'jianpu/v1' && !state.timeline.jianpuPresentation) {
+    $('compatHint').textContent += ' 从已确认的简谱重新准备一次，即可使用双山丘和剪纸。';
+  }
 }
 function changeCameraMode(value) {
   if (value === 'portrait-runway' && !state.pipelineAvailable) {

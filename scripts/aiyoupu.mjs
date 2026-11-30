@@ -157,7 +157,7 @@ export function bindJob(a){
   if(userReview&&!quality&&audio&&!a.draft)throw failure('DIRECTION_JOB_NEEDS_FORMAL_BIND','This derived direction job lacks a v2 quality packet','Continue with aiyoupu bind using the frozen layout, production, audio evidence, and --quality; do not relabel this draft as a formal job.');
   if(!fs.existsSync(path.join(project,entry)))throw failure('SONG_ENTRY_MISSING','Checked song entry is not installed','Use aiyoupu install --project or --standalone first.');
   const runtimeFiles=runtimeSources(project,entry);
-  if(props.timeline.focusHandoffs?.length||props.timeline.rowPans?.length||props.timeline.noteheadGeometry==='glyph-center/v1')requireHandoffRuntime(props,runtimeSourceFingerprint(project,entry));
+  if(props.timeline.focusHandoffs?.length||props.timeline.rowPans?.length||props.timeline.noteheadGeometry==='glyph-center/v1'||props.visualPreset?.startsWith('Jianpu'))requireHandoffRuntime(props,runtimeSourceFingerprint(project,entry));
   if(props.visualPreset==='TeachingLandscape'&&(!entry.endsWith('song-v2.tsx')||!runtimeFiles.some(p=>path.basename(p)==='AiyoupuScoreSceneV2.tsx')))
     throw failure('TEACHING_ENTRY_REQUIRED','TeachingLandscape needs the V2 song entry and scene','Install the V2 files into this project; historical entries remain for old jobs.');
   const files=[productionFile,...(quality?.files??[]),...runtimeFiles,propsFile,score,layoutFile,...(props.backgroundSrc?[publicAsset(project,props.backgroundSrc)]:[]),...(props.overlay?.enabled?[publicAsset(project,props.overlay.src)]:[]),...(audio?[audio]:[]),...(a.alignment?[path.resolve(a.alignment)]:[]),...(a['score-review']?[path.resolve(a['score-review'])]:[]),...reviewFiles,...(a['score-approval']?[path.resolve(a['score-approval'])]:[])];

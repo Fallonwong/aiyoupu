@@ -8,6 +8,7 @@ import {validateTimeMap,secondsAt,validateMappedNotation} from './performance-ma
 
 import {checkSourceScope} from './source-scope.mjs';
 import {validateImageAudit} from './jianpu-image.mjs';
+import {isJianpu,isJianpuPreset} from './jianpu-presentation.mjs';
 
 const fail=(code,message)=>{throw failure(code,message,'Present actual source/audio evidence; unresolved items cannot authorize production.');};
 
@@ -125,8 +126,19 @@ export function validateProduction(config,props){
   const visual=config.visual;
 
   const teaching=config.preset==='TeachingLandscape';
+  const jianpu=isJianpuPreset(config.preset);
 
   if(props?.visualPreset==='TeachingLandscape'&&!teaching||teaching&&props&&props.visualPreset!=='TeachingLandscape')failConfig('Explicit TeachingLandscape preset marker must match the production record');
+  if(props&&(isJianpuPreset(props.visualPreset)||jianpu)&&(!jianpu||props.visualPreset!==config.preset||!isJianpu(props.timeline)||
+    config.preset!=='JianpuClassic'&&props.timeline.jianpuPresentation?.schema!=='aiyoupu-jianpu-presentation/v1'))
+    failConfig('Jianpu presets require the same explicit preset and its approved Jianpu layout');
+  if(jianpu){
+    const theme={JianpuClassic:'slate-gray',JianpuDualHill:'obsidian-dark',JianpuPaperCut:'pure-white'}[config.preset];
+    const texture=config.preset==='JianpuDualHill'?'metallic-screen':'black-multiply';
+    if(config.aspectRatio!=='16:9'||config.theme!==theme||visual?.cameraMode!=='landscape-classic'||
+      visual?.texture!==texture||visual?.pipeline!=='full-score'||visual?.typographyStyle!=='bodoni-royal')
+      failConfig('Use the fixed horizontal presentation for this Jianpu preset');
+  }
 
   if(teaching && (config.aspectRatio!=='16:9'||config.theme!=='pure-white'||visual?.cameraMode!=='landscape-classic'||visual?.texture!=='black-multiply'||visual?.pipeline!=='full-score'||visual?.typographyStyle!=='clean'))failConfig('TeachingLandscape requires the flat white teaching combination');
 

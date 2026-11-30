@@ -1,10 +1,18 @@
 import {resolveScoreVideoConfig as legacyResolve, type ScoreVideoAssets} from './resolveScoreVideoConfig';
 import {OFFICIAL_HAND_PALETTE, CONVERGE_ARC_MOTION_FX, type ScoreVideoConfig} from './ScoreVideoConfig';
-import {TEACHING_LANDSCAPE_SINGLE_SYSTEM_SCALE,type TeachingLandscapeConfig} from './ScoreVideoConfigV2';
+import {TEACHING_LANDSCAPE_SINGLE_SYSTEM_SCALE,type TeachingLandscapeConfig,type JianpuStyleConfig} from './ScoreVideoConfigV2';
 import type {AiyoupuScoreSceneProps} from './AiyoupuScoreSceneV2';
 import {smoothTeachingFocusPath,teachingFocusPath,teachingSystemBands,teachingDefaultScale} from './TeachingFocusV2';
 
-export function resolveScoreVideoConfig(config:ScoreVideoConfig|TeachingLandscapeConfig,assets:ScoreVideoAssets):AiyoupuScoreSceneProps {
+export function resolveScoreVideoConfig(config:ScoreVideoConfig|TeachingLandscapeConfig|JianpuStyleConfig,assets:ScoreVideoAssets):AiyoupuScoreSceneProps {
+  if ('preset' in config && config.preset !== 'TeachingLandscape') {
+    const timeline: AiyoupuScoreSceneProps['timeline'] = assets.timeline;
+    if (config.preset !== 'JianpuClassic' && !timeline.jianpuPresentation?.pages.length) throw Error('JIANPU_PRESENTATION_REQUIRED');
+    const props = legacyResolve({...config,theme:config.theme==='pure-white'?'slate-gray':config.theme},assets);
+    return {...props, timeline, visualPreset:config.preset, theme:config.theme,
+      camera:config.preset==='JianpuClassic'?{scale:1.5,rotateX:14,rotateZ:-2}:{scale:1,rotateX:0,rotateZ:0},
+      showProgress: config.preset !== 'JianpuPaperCut'};
+  }
   if (!('preset' in config) || config.preset!=='TeachingLandscape') return legacyResolve(config as ScoreVideoConfig,assets);
   if(config.aspectRatio!=='16:9'||config.cameraMode!=='landscape-classic'||config.theme!=='pure-white'||
     config.texture!=='black-multiply'||config.pipeline!=='full-score'||assets.pipeline!=='full-score'||
