@@ -8,7 +8,8 @@
     "typescript": "5.9.3"
   },
   "repository": "https://github.com/Fallonwong/aiyoupu",
-  "releaseStatus": "local",
+  "releaseStatus": "stable",
+  "releaseDate": "2026-12-04",
   "files": {
     ".gitattributes": {
       "bytes": 170,
@@ -23,12 +24,12 @@
       "sha256": "c07fdf1d0f858a39eb13c35ddeb7fec4a49148eb395f28c99d8adf1780d1eecc"
     },
     "README.md": {
-      "bytes": 7728,
-      "sha256": "d4a6d5721555f75661f8d0f5501f49b77943b9bd72b0b6720577f6ef89c2e72f"
+      "bytes": 7744,
+      "sha256": "5679b3ce348797d0e28ca4cbdc278e0bce053a69b1d298d6a6614afbfc783870"
     },
     "README_使用说明.md": {
       "bytes": 3909,
-      "sha256": "88773557bc9db9c23884fade71feadd9e9c9b3d038f9baab3ab79071228b0af4"
+      "sha256": "44ae9b5aeb44aad2cd8d07fe26aa1c57f739e6e681006739f0c479ecfa0777d8"
     },
     "SKILL.md": {
       "bytes": 16921,
