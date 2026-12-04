@@ -48,6 +48,22 @@ assert.deepEqual(exact(wraps,254).heads,[{x:1500,y:100}],'last note on old row s
 assert.equal(exact(wraps,254).segments.length,0,'no cross-row trail');
 assert.deepEqual(exact(wraps,256).heads,[{x:370,y:650}],'new row first attack lands even without a following arc');
 assert.equal(exact(rest,20).heads.length,0,'a real rest remains dark');
+const glow=(events,frame)=>scoreChordGeometry(events,frame,58,14,18,true,true);
+const held=glow(rest,20);
+assert.deepEqual(held.heads.map(({x,y})=>({x,y})),[{x:100,y:100}],'a released core stays at the old real attack');
+assert.ok(held.heads[0].opacity>0 && held.heads[0].opacity<glow(rest,9).heads[0].opacity);
+assert.equal(held.segments.length,0);
+assert.ok(glow(rest,9).heads[0].sustaining,'an actually sounding note is eligible for the local highlight floor');
+assert.equal(held.heads[0].sustaining,false,'the afterglow is not a sounding note');
+assert.equal(glow([rest[0],event(95,[note(200)])],62).heads.length,0,'a long silent gap exhausts the afterglow budget');
+assert.ok(glow(wraps,255).heads.every(p=>p.x===1500),'next row cannot light up before its real attack');
+const crossfade=glow(wraps,256);
+assert.equal(crossfade.segments.length,0,'the crossfade creates no path across the rows');
+assert.deepEqual(crossfade.heads.map(p=>[p.x,p.y]),[[370,650],[1500,100]]);
+assert.equal(crossfade.heads[0].opacity,.25);
+assert.ok(glow(wraps,259).heads[0].opacity>crossfade.heads[0].opacity);
+assert.ok(glow(wraps,259).heads[1].opacity<crossfade.heads[1].opacity);
+assert.ok(glow(wraps,261).heads.every(p=>p.x===370),'outgoing core has faded at the end of the transition');
 assert.ok(!exact(tied,30).heads.some(p=>p.x===200&&p.y===100),'tie still does not re-attack');
 // Reproduce the first We Never barline: one held pitch, a tied continuation
 // at the barline, and a different real attack in the same chord.

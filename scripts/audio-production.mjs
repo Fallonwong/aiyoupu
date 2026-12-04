@@ -59,7 +59,17 @@ export function validateAudioEvidence(file,audio,timeline,{draft=false}={}){
 export function registerRecording({audio,timeline,out}){
   fresh(out);const r=receipt(audio,timeline,{kind:'provided-recording',scope:'full-score',purpose:'production-candidate',fingerprints:{},limits:'User-supplied recording declaration, not automatic source authentication. Align and audition the complete song.'});write(out,r);return {status:'RECORDING_REGISTERED_UNALIGNED',evidence:path.resolve(out)};
 }
-export function masterAudio({evidence,timeline,out,leadSeconds=0,gainDb=0,durationSeconds}){
+function measureDouyinLoudness(file, log) {
+  const result=executeLogged('ffmpeg',['-hide_banner','-nostats','-i',file,'-af',
+    'loudnorm=I=-12:TP=-1.1:LRA=11:print_format=json','-f','null','-'],{log});
+  const json=result.stderr.match(/\{\s*"input_i"[\s\S]*?\}/);
+  const values=json && JSON.parse(json[0]);
+  if(!values || ['input_i','input_tp','input_lra','input_thresh','target_offset'].some(key=>!Number.isFinite(Number(values[key])))){
+    throw failure('LOUDNESS_UNMEASURABLE',file,'Use an audible source and inspect the loudness log.');
+  }
+  return values;
+}
+export function masterAudio({evidence,timeline,out,leadSeconds=0,gainDb=0,durationSeconds,loudness}){
   fresh(out);fresh(out+'.audio.json');fresh(out+'.command.json');
   const r=read(evidence);validateAudioEvidence(evidence,r.audio,timeline);
   if(!Number.isFinite(leadSeconds)||leadSeconds<0||!Number.isFinite(gainDb)||Math.abs(gainDb)>18)throw failure('MIX_PARAMETERS_INVALID','Use nonnegative leading silence and finite gain within +/-18dB','Review changes in the final audition.');
@@ -74,9 +84,28 @@ export function masterAudio({evidence,timeline,out,leadSeconds=0,gainDb=0,durati
     const rms=Math.sqrt(square/Math.max(1,bytes.length/4));
     if(rms>.001||peak>.005)throw failure('AUDIBLE_TAIL_TRIM_BLOCKED',`Tail RMS ${rms}, peak ${peak}`,'Preserve the release tail or extend the composition; do not truncate audible notes.');
   }
-  const filter=`adelay=${leadSeconds*1000}:all=1,volume=${gainDb}dB,apad,atrim=duration=${total}`;
+  if(loudness !== undefined && (loudness !== 'douyin' || leadSeconds !== 0 || gainDb !== 0)){
+    throw failure('MIX_PARAMETERS_INVALID','Douyin mastering uses the complete sampled audio without a separate gain or delay','Remove manual gain and lead time when selecting this mix.');
+  }
+  let filter=`adelay=${leadSeconds*1000}:all=1,volume=${gainDb}dB,apad,atrim=duration=${total}`;
+  const loudnessLogs=[];
+  if(loudness==='douyin'){
+    const log=out+'.loudness-input.json';
+    const m=measureDouyinLoudness(r.audio,log);loudnessLogs.push(log);
+    filter=`loudnorm=I=-12:TP=-1.1:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset},aresample=44100,asetpts=N/SR/TB,apad,atrim=duration=${total}`;
+  }
   executeLogged('ffmpeg',['-v','error','-i',r.audio,'-af',filter,'-ar','44100','-ac','2','-c:a','pcm_s24le',path.resolve(out)],{log:out+'.command.json'});
   const result=receipt(out,timeline,{...r,audio:path.resolve(out),audioSha256:hash(out),duration:total,mix:{leadSeconds,gainDb,durationSeconds:total},fingerprints:{...r.fingerprints,[path.resolve(r.audio)]:hash(r.audio),[path.resolve(evidence)]:hash(evidence),[path.resolve(out+'.command.json')]:hash(out+'.command.json')}});
+  if(loudness==='douyin'){
+    const log=out+'.loudness-final.json';
+    const m=measureDouyinLoudness(out,log);loudnessLogs.push(log);
+    const integratedLufs=Number(m.input_i), truePeakDbtp=Number(m.input_tp);
+    if(Math.abs(integratedLufs+12)>.3 || truePeakDbtp> -1){
+      throw failure('LOUDNESS_TARGET_MISSED',`${integratedLufs} LUFS, ${truePeakDbtp} dBTP`,'Review the sampled mix before auditioning. Inspect the retained measurement logs.');
+    }
+    result.mix.loudness={targetLufs:-12,integratedLufs,truePeakDbtp};
+    for(const file of loudnessLogs)result.fingerprints[path.resolve(file)]=hash(file);
+  }
   // receipt metadata must describe the final file, not inherited source measurements.
   result.audibility=audioFeatures(out);result.duration=probeMedia(out).duration;
   if(result.audibility.peak>=.999)throw failure('AUDIO_CLIPPING_REVIEW','Master reaches digital full scale','Reduce gain; failed output is retained for diagnosis, without a valid receipt.');

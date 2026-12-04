@@ -4,7 +4,7 @@ import type {AiyoupuScoreSceneProps} from './AiyoupuScoreScene';
 import {JianpuFlipDashboard} from './JianpuFlipDashboard';
 import {JianpuPaperCutScene} from './JianpuPaperCutScene';
 
-export type JianpuPreset = 'JianpuClassic' | 'JianpuDualHill' | 'JianpuPaperCut';
+export type JianpuPreset = 'JianpuClassic' | 'JianpuDualHill' | 'JianpuMarimba' | 'JianpuPaperCut';
 type Note = {
   id: string; x: number; y: number; staff: number; midi: number; degree: number; octave: number;
   accidental?: number; measure: number; velocity: number; accent?: boolean; endFrame: number;
@@ -19,7 +19,7 @@ export type JianpuPresentation = {
 };
 
 type Props = AiyoupuScoreSceneProps & {
-  visualPreset: 'JianpuDualHill' | 'JianpuPaperCut';
+  visualPreset: Exclude<JianpuPreset, 'JianpuClassic'>;
   timeline: AiyoupuScoreSceneProps['timeline'] & {jianpuPresentation?: JianpuPresentation};
 };
 
@@ -48,7 +48,7 @@ function makeStrip(layout: JianpuPresentation) {
 export const JianpuPresetScene: React.FC<Props> = ({timeline, visualPreset, title, subtitle, audioSrc, disableAudio}) => {
   const frame = useCurrentFrame();
   const layout = timeline.jianpuPresentation;
-  const strip = useMemo(() => visualPreset === 'JianpuDualHill' && layout?.pages.length ? makeStrip(layout) : null, [layout, visualPreset]);
+  const strip = useMemo(() => visualPreset !== 'JianpuPaperCut' && layout?.pages.length ? makeStrip(layout) : null, [layout, visualPreset]);
   if (layout?.schema !== 'aiyoupu-jianpu-presentation/v1' || !layout.pages.length) {
     throw new Error('JIANPU_PRESENTATION_REQUIRED: prepare the approved Jianpu proof again');
   }
@@ -57,6 +57,7 @@ export const JianpuPresetScene: React.FC<Props> = ({timeline, visualPreset, titl
     {audioSrc && !disableAudio && <Audio src={staticFile(audioSrc)}/>}
     {strip ? <JianpuFlipDashboard
       {...strip}
+      strikeStyle={visualPreset === 'JianpuMarimba' ? 'mallet' : 'keys'}
       title={title}
       subtitle={subtitle}
       subtitleOnRight

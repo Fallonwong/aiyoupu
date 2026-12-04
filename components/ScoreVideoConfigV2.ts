@@ -8,6 +8,7 @@ export const PRESET_DISPLAY_NAMES = {
   TeachingLandscape:'AI有谱 · 横屏平面教学',
   JianpuClassic:'AI有谱 · 简谱经典石板灰',
   JianpuDualHill:'AI有谱 · 简谱暖橙双山丘',
+  JianpuMarimba:'AI有谱 · 简谱暮紫马林巴',
   JianpuPaperCut:'AI有谱 · 简谱暖纸剪纸',
 } as const;
 /** Multi-row teaching keeps the same flat white treatment with a wider view; a
@@ -20,7 +21,7 @@ export type TeachingLandscapeConfig = Omit<ScoreVideoConfig,'theme'> & {
   cameraScale?:number;
 };
 export type JianpuStyleConfig = Omit<ScoreVideoConfig,'theme'> & {
-  preset:'JianpuClassic'|'JianpuDualHill'|'JianpuPaperCut';
+  preset:'JianpuClassic'|'JianpuDualHill'|'JianpuMarimba'|'JianpuPaperCut';
   theme:'slate-gray'|'obsidian-dark'|'pure-white';
 };
 export const SCORE_PRESETS = {
@@ -34,6 +35,12 @@ export const SCORE_PRESETS = {
   JianpuDualHill:(title='曲目名',subtitle=''):JianpuStyleConfig=>({
     ...LEGACY_PRESETS.SlateClassic(title,subtitle),
     preset:'JianpuDualHill',
+    aspectRatio:'16:9', cameraMode:'landscape-classic', theme:'obsidian-dark', texture:'metallic-screen', pipeline:'full-score', avatar:'none',
+    typography:{style:'bodoni-royal',showStatusBar:true,title,chineseTitle:title,subtitle},
+  }),
+  JianpuMarimba:(title='曲目名',subtitle=''):JianpuStyleConfig=>({
+    ...LEGACY_PRESETS.SlateClassic(title,subtitle),
+    preset:'JianpuMarimba',
     aspectRatio:'16:9', cameraMode:'landscape-classic', theme:'obsidian-dark', texture:'metallic-screen', pipeline:'full-score', avatar:'none',
     typography:{style:'bodoni-royal',showStatusBar:true,title,chineseTitle:title,subtitle},
   }),

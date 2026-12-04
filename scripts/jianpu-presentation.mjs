@@ -1,7 +1,7 @@
 import {escapeXml, jianpuPositions, layoutJianpu} from './jianpu-layout.mjs';
 import {secondsAt} from './performance-map.mjs';
 
-export const JIANPU_PRESET_IDS = Object.freeze(['JianpuClassic', 'JianpuDualHill', 'JianpuPaperCut']);
+export const JIANPU_PRESET_IDS = Object.freeze(['JianpuClassic', 'JianpuDualHill', 'JianpuMarimba', 'JianpuPaperCut']);
 export const isJianpuPreset = (id) => JIANPU_PRESET_IDS.includes(id);
 export const isJianpu = (timeline) => timeline?.symbolic?.playback?.kind === 'jianpu/v1';
 

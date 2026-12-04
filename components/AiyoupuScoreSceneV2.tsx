@@ -11,7 +11,7 @@ export type AiyoupuScoreSceneProps=LegacySceneProps & {
 
 /** Only the explicitly selected teaching combination takes the new flat path. */
 export const AiyoupuScoreScene:React.FC<AiyoupuScoreSceneProps>=(props)=>{
-  if(props.visualPreset==='JianpuDualHill'||props.visualPreset==='JianpuPaperCut'){
+  if(props.visualPreset==='JianpuDualHill'||props.visualPreset==='JianpuMarimba'||props.visualPreset==='JianpuPaperCut'){
     return <JianpuPresetScene {...props} visualPreset={props.visualPreset}/>;
   }
   if(props.visualPreset==='JianpuClassic') return <AbsoluteFill>

@@ -1,6 +1,6 @@
 {
   "name": "aiyoupu",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "license": "UNASSIGNED_BY_OWNER_REQUEST",
   "baseline": {
     "remotion": "4.0.515",
@@ -9,7 +9,7 @@
   },
   "repository": "https://github.com/Fallonwong/aiyoupu",
   "releaseStatus": "stable",
-  "releaseDate": "2026-11-30",
+  "releaseDate": "2026-12-04",
   "files": {
     ".gitattributes": {
       "bytes": 170,
@@ -24,16 +24,16 @@
       "sha256": "c07fdf1d0f858a39eb13c35ddeb7fec4a49148eb395f28c99d8adf1780d1eecc"
     },
     "README.md": {
-      "bytes": 7462,
-      "sha256": "96b74e38f3f631bd6cd463daaa10277e1fd429c64a8a7666fe61e50e9f18f1f6"
+      "bytes": 7744,
+      "sha256": "5679b3ce348797d0e28ca4cbdc278e0bce053a69b1d298d6a6614afbfc783870"
     },
     "README_使用说明.md": {
-      "bytes": 3835,
-      "sha256": "d883ee617192117962dca12fda694aaadf16fa5cef663fc406c577174c9863b4"
+      "bytes": 3909,
+      "sha256": "44ae9b5aeb44aad2cd8d07fe26aa1c57f739e6e681006739f0c479ecfa0777d8"
     },
     "SKILL.md": {
-      "bytes": 16932,
-      "sha256": "9216a6a603e968741c7bcc5cff8ea7fecb50ac8b89967b700c197e9f9ecc9026"
+      "bytes": 16921,
+      "sha256": "5f8cce1f37531f3185446fccb3537578028ea30ae7c01c6a183ad8be9d96bc47"
     },
     "agents/openai.yaml": {
       "bytes": 489,
@@ -132,48 +132,56 @@
       "sha256": "6ea851eeb25229b98a81fe769066ddc31a4d508de4ad2c6524bcb21e5a3a4867"
     },
     "components/AiyoupuScoreSceneV2.tsx": {
-      "bytes": 11366,
-      "sha256": "366253bdb347f12b7c6dc5f7ee88c1ab851dafbe456b5998a536007acedabf7a"
+      "bytes": 11404,
+      "sha256": "54c6f5cf038e6b701584c21a079995fc83667349d9b20832a9a907f18bed5a8c"
     },
     "components/CosmicNebula.tsx": {
       "bytes": 9179,
       "sha256": "ced9af5d25d709ff8713dfe36e9e16450a05ca4c698c173b6093ac8383348105"
+    },
+    "components/CottonStrike.tsx": {
+      "bytes": 1601,
+      "sha256": "f09978975f1581f7b5055ecad066509118391a96a2520c98c00d59fc6ef80184"
     },
     "components/DeepSapphire.tsx": {
       "bytes": 2924,
       "sha256": "9dc6fbab86811087b1add76656dc1b52e9fbccc4f93f94ab5486bfe84ef52ae1"
     },
     "components/JianpuFlipDashboard.tsx": {
-      "bytes": 16580,
-      "sha256": "02e90473ef5bcfd273d0abceca614b67cd5ba1e8720ab6d0766174a3ead7bc0f"
+      "bytes": 20561,
+      "sha256": "5707ef2c5bcd3a7416308f50d0b7bd603f8c6d7952ef421135c34f0e52857a71"
     },
     "components/JianpuPaperCutScene.tsx": {
       "bytes": 13257,
       "sha256": "6bfa291bca106e8b9a2a65ee00f22107f446ae3c0a0367ccbc773591b249eb27"
     },
     "components/JianpuPresetScene.tsx": {
-      "bytes": 4167,
-      "sha256": "42649b56a17b30554066976378ac5b00ea445fd3487c1dc86ae3ab5b06987eb6"
+      "bytes": 4261,
+      "sha256": "19693a1305fb080a095d61ce15d847e45a7e3096d150d31f0a988bfeefd61e39"
     },
     "components/ScoreCameraPresets.ts": {
       "bytes": 2477,
       "sha256": "9e18f2bc06e204f7501c5d1e88e632b38415e3c727790729630d54ecb659e24b"
     },
     "components/ScoreChordGeometry.ts": {
-      "bytes": 8228,
-      "sha256": "238fad333e3469cdbc3b21deea0927c53d7e9054f0b6ca4a4408766c63c5820f"
+      "bytes": 10410,
+      "sha256": "6929c502058f04b0ad81a4f5c2fea0428978a76b7fbfcf50af245dbaa16ebf17"
     },
     "components/ScoreNoteLeap.tsx": {
-      "bytes": 9458,
-      "sha256": "47908534c33cfca61982c2e68f43a61c67c1dc4fbe6717041e996c556f65f79b"
+      "bytes": 10206,
+      "sha256": "850ff034171532ab5c9791f79a6ce3787d728c90a0716793040f2a84bf2cf3a0"
     },
     "components/ScoreVideoConfig.ts": {
       "bytes": 8904,
       "sha256": "fb9810aacb32a1339f3f1fec5e615f401c5b9b151024d62cbee27433a73a275e"
     },
     "components/ScoreVideoConfigV2.ts": {
-      "bytes": 3000,
-      "sha256": "74d23c43d4e733b09744bddcc50806c584c76827e3b0108dbe5607ef954fee97"
+      "bytes": 3461,
+      "sha256": "edbd3cfaa6bcc167aa16246515191792878edc1b15d31096a0bf2d5dfece7aa2"
+    },
+    "components/StringMallet.tsx": {
+      "bytes": 560,
+      "sha256": "62bcb4e3a997ef677649b5fe20ab65bf8fe10e0cf4aad676505ad73431d56b1d"
     },
     "components/SunsetOcean.tsx": {
       "bytes": 9972,
@@ -280,8 +288,8 @@
       "sha256": "4ac39539275731e5823f05f38ebbe6c57c3793cd95b137b82f8cd3870090f4e8"
     },
     "references/jianpu-json.md": {
-      "bytes": 10619,
-      "sha256": "f812fba2f0a7009df08555c3a1e1272eea07cc93a1a29dcecd7b5cf2af6833a5"
+      "bytes": 11298,
+      "sha256": "3fa3d33d0db724c7cae75df206010dd60c27c2a9c4ff0a7304fc894356ad7c60"
     },
     "references/jianpu.schema.json": {
       "bytes": 12559,
@@ -360,8 +368,8 @@
       "sha256": "95a37874e259fea83adb04a3ca76c77cd024d8551fc82f45a08550515a671ce0"
     },
     "scripts/audio-production.mjs": {
-      "bytes": 9759,
-      "sha256": "33b03e0e0acebe52c4a834e637f02d6afef2277d8448100abc3a28aa7d6ea7df"
+      "bytes": 11653,
+      "sha256": "498ab99416f74233dbad97067811efc1d7fb67b2a32a4331dc4ae70ced9949f9"
     },
     "scripts/audio-transfer-v2.mjs": {
       "bytes": 2772,
@@ -392,8 +400,8 @@
       "sha256": "1100866b080fc85cc69cba569a08db8a48eee7a29322c4bd623b1948c0fb7241"
     },
     "scripts/direction-engine.mjs": {
-      "bytes": 22358,
-      "sha256": "652c97f19074dbfc34ddafac8d4476666f7891d9c4ebc4bf273fcf7719c5224a"
+      "bytes": 22396,
+      "sha256": "9ccffda35eb6862f46e4bdea35ddcfcfde7c91c1cd61cd4e58b9486f543b69f3"
     },
     "scripts/doctor.mjs": {
       "bytes": 4014,
@@ -440,8 +448,8 @@
       "sha256": "da85651037150c38b8c36372f7ebf5ef1c119da09c47acba99b4a86f2b617263"
     },
     "scripts/jianpu-audio.mjs": {
-      "bytes": 8647,
-      "sha256": "63c853e084c0d5f21dfd661ac8681ed0657676b7d66d2bc069406a645043d801"
+      "bytes": 9320,
+      "sha256": "802af7e5ec116d54a5391882692a4c57e16c7502def0f12569e8a5cbb401342e"
     },
     "scripts/jianpu-check.mjs": {
       "bytes": 14120,
@@ -456,20 +464,20 @@
       "sha256": "5cc4daaa9d5a223886562f73d4884c17a9109deb17c7d80609a3003178718089"
     },
     "scripts/jianpu-presentation.mjs": {
-      "bytes": 4793,
-      "sha256": "ac8b92bf95305599e7659ea7c73b4dfb20c3b17cac2e13b1aa8b823c7912bc68"
+      "bytes": 4810,
+      "sha256": "2407d6211b6ff9c2b25f22a6e91a05973629ad636c8d48f600300c9d10b08f91"
     },
     "scripts/jianpu-symbolic.mjs": {
       "bytes": 5800,
       "sha256": "90ff6d2d5ebe5789c39185f1d41926c3d92a11b11b8f54e3864f3bf9d7071020"
     },
     "scripts/jianpu.mjs": {
-      "bytes": 15157,
-      "sha256": "91790ab31d698b097bd7dd60632dd2409ae9b907a0f0191e17fb51ddfa2492b7"
+      "bytes": 15626,
+      "sha256": "7a8127d9be08462c357e5451fcbda9e9a0f43147097daebc001d144cc5af6a94"
     },
     "scripts/midi.mjs": {
-      "bytes": 5690,
-      "sha256": "dbbf8660eb26b00ca75817263623719e5d1b222423aa5b9f936a50b5c46104ad"
+      "bytes": 5903,
+      "sha256": "c3835745c3b83f68044f058aabe237766929d290e02f1b98c7b444181ba2595f"
     },
     "scripts/migration-v2.mjs": {
       "bytes": 4646,
@@ -500,8 +508,8 @@
       "sha256": "564e18796b50b33dec1e94645d72c086ce1c0bb5b18879b119d89d778c4f7c71"
     },
     "scripts/quality-v2.mjs": {
-      "bytes": 14565,
-      "sha256": "ab09ea8eb3414e2e8e29632f5205629435ec05817c97493b13fc4e62df0d39af"
+      "bytes": 14621,
+      "sha256": "9b0731819edcc3c0d4422f05dddb1d9ec8557c6f993710bffd689ed732a842d9"
     },
     "scripts/quality.mjs": {
       "bytes": 11382,
@@ -568,12 +576,12 @@
       "sha256": "4ef8cfa25912c4a0a3934d9d57aa7476997a1609140d177f14b10f36cec35bee"
     },
     "workbench/README-工作台.md": {
-      "bytes": 4220,
-      "sha256": "5ccdaa3eb404793ed4432b4b9c15eeed1eddfc19573ebbcab619db93bc85c345"
+      "bytes": 4204,
+      "sha256": "3154e0d7608d51d6f1fab87d152f92fb8d3fb1224f2d49f666ba18858a641d43"
     },
     "workbench/app.js": {
-      "bytes": 19800,
-      "sha256": "2c803a38cd9514fd7f55f81b550f0cb30dbecb3ca94a91e42e7fbd7d2c31ae71"
+      "bytes": 19995,
+      "sha256": "56bf7089bbf1cfd3c0fd77a86f80e269f56e30afa08e9e341ce4ef50f479d40e"
     },
     "workbench/brand-logo.png": {
       "bytes": 877561,
@@ -644,8 +652,8 @@
       "sha256": "e32e4d3077a764899b1bf2f26e95fcc1d85787d0964d20eebdd1c951f05fcb4c"
     },
     "workbench/react-bundle.js": {
-      "bytes": 623005,
-      "sha256": "67a09a88ba9522edb43aca89c6ab1e1d4db37c1d9c36dad0b10a15964f56008b"
+      "bytes": 627362,
+      "sha256": "f12f40fc5a46e5e22fc96235387fc3d1fef9b6b98af681976997ab3f6c4e809f"
     }
   },
   "displayName": "AI有谱",

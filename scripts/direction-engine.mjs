@@ -127,7 +127,7 @@ export function requireHandoffRuntime(props,runtimeSources){
  const jianpu=props.visualPreset?.startsWith('Jianpu');
  if(!props.timeline.focusHandoffs?.length&&!props.timeline.rowPans?.length&&!precise&&!jianpu)return;
  const files=['AiyoupuScoreScene.tsx',...(props.visualPreset==='TeachingLandscape'||jianpu?['AiyoupuScoreSceneV2.tsx']:[]),
-  ...(jianpu?['JianpuPresetScene.tsx','JianpuFlipDashboard.tsx','JianpuPaperCutScene.tsx']:[]),
+  ...(jianpu?['JianpuPresetScene.tsx','JianpuFlipDashboard.tsx','JianpuPaperCutScene.tsx','CottonStrike.tsx','StringMallet.tsx']:[]),
   ...(precise?['ScoreNoteLeap.tsx','ScoreChordGeometry.ts']:[])];
  for(const file of new Set(files)){
   const expected=fileHash(path.join(skillRootOf(),'components',file));

@@ -6,8 +6,12 @@ const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
 const lcm = (a, b) => a / gcd(a, b) * b;
 const labels = ['quarter','eighth','16th','32nd','64th','128th','256th'];
 
-export function auditJianpuAudio(score, symbolic, bytes, tolerance = 1 / 30) {
-  const performed = parseMidi(bytes).notes;
+export function auditJianpuAudio(score, symbolic, bytes, tolerance = 1 / 30, instrument = 'piano') {
+  const program = instrumentDefinition(instrument).program;
+  const performed = parseMidi(bytes, {includePrograms: instrument !== 'piano'}).notes;
+  if (instrument !== 'piano' && performed.some(note => note.program !== program - 1)) {
+    throw new Error('JIANPU_AUDIO_INSTRUMENT_MISMATCH: MuseScore did not export ' + instrument + ' on every sounding part');
+  }
   const seconds = tempoSeconds(score);
   const expected = symbolic.events.filter(event => event.kind === 'note' && !event.ties.includes('stop'));
   const matches = new Set();
@@ -32,7 +36,14 @@ export function auditJianpuAudio(score, symbolic, bytes, tolerance = 1 / 30) {
   return {writtenAttacks:expected.length, renderedAttacks:performed.length, maxOnsetError, tolerance};
 }
 
-export function jianpuAudioXml(score, symbolic) {
+function instrumentDefinition(id) {
+  if (id === 'piano') return {name:'Piano', program:1};
+  if (id === 'marimba') return {name:'Marimba', program:13};
+  throw new Error('JIANPU_AUDIO_INSTRUMENT_UNSUPPORTED: ' + id);
+}
+
+export function jianpuAudioXml(score, symbolic, instrument = 'piano') {
+  const {name, program} = instrumentDefinition(instrument);
   const source = jianpuPositions(score);
   const secondsAt = tempoSeconds(score, source);
   const groups = new Map(score.tuplets.map(group => [group.id, group]));
@@ -93,9 +104,9 @@ export function jianpuAudioXml(score, symbolic) {
     '<time><beats>' + meter.beats + '</beats><beat-type>' + meter.beatUnit + '</beat-type></time>' +
     (first ? i === 0 ? '<clef><sign>G</sign><line>2</line></clef>' : '<clef><sign>F</sign><line>4</line></clef>' : '') + '</attributes>';
   const forward = duration => duration > 0 ? '<forward><duration>' + duration + '</duration></forward>' : '';
-  const partDefinitions = score.voices.map((_, i) => '<score-part id="P' + (i + 1) + '"><part-name>Piano</part-name><score-instrument id="I' +
-    (i + 1) + '"><instrument-name>Piano</instrument-name></score-instrument><midi-instrument id="I' + (i + 1) +
-    '"><midi-channel>' + (i + 1) + '</midi-channel><midi-program>1</midi-program></midi-instrument></score-part>').join('');
+  const partDefinitions = score.voices.map((_, i) => '<score-part id="P' + (i + 1) + '"><part-name>' + name + '</part-name><score-instrument id="I' +
+    (i + 1) + '"><instrument-name>' + name + '</instrument-name></score-instrument><midi-instrument id="I' + (i + 1) +
+    '"><midi-channel>' + (i + 1) + '</midi-channel><midi-program>' + program + '</midi-program></midi-instrument></score-part>').join('');
   const parts = score.voices.map((voice, i) => {
     let prevMeter;
     const bars = [...source.measures.values()].map(measure => {

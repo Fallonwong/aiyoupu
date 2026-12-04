@@ -54,7 +54,7 @@
 
 ## 快速开始
 
-1. 从[下载页](https://github.com/Fallonwong/aiyoupu/releases/tag/v2.4.1)下载 `aiyoupu-2.4.1.zip`。
+1. 从[下载页](https://github.com/Fallonwong/aiyoupu/releases/tag/v2.4.2)下载 `aiyoupu-2.4.2.zip`。
 2. 解压后，将 `aiyoupu` 文件夹放入所用 Agent 的 Skill 目录。不同 Agent 的安装位置见[使用指南](README_使用说明.md)。
 3. 开启新对话，提供素材，并告诉 Agent：
 
@@ -91,6 +91,11 @@
 
 
 ## 更新记录
+
+**v2.4.2（2026-12-04）**
+
+- 简谱工作台新增「暮紫渐变 · 马林巴击弦」，可选用采样马林巴音色和 −12 LUFS 母带。
+- 光点在断奏和休止处会留在原音头并逐渐淡去。换行时，旧光点淡出，新行光点从真实起音处淡入。
 
 **v2.4.1（2026-11-30）**
 

@@ -45,14 +45,17 @@ Ties and slurs retain written identities and are compiled by the existing music-
 The deterministic audit verifies source coverage, anchor integrity and per-voice timing. Whole-score human review confirms the musical reading against the source. Each incoming image has its own capture, review and approval.
 ## Jianpu presets
 
-These three 16:9 presets use the reviewed Jianpu image or JianpuJSON and its matched performance timeline.
+These four 16:9 presets use the reviewed Jianpu image or JianpuJSON and its matched performance timeline.
 
 | Direction ID | Workbench name | Presentation |
 |---|---|---|
 | `JianpuClassic` | 简谱经典石板灰 | Original engraving with camera tracking and purple and orange notehead glows |
 | `JianpuDualHill` | 简谱暖橙双山丘 | Continuous numbered notation with two curved lanes, keyboard markers and playback progress |
+| `JianpuMarimba` | 简谱暮紫马林巴 | Indigo-to-violet background, round mallets, white strings that vibrate from the strike, and cotton wisps |
 | `JianpuPaperCut` | 简谱暖纸剪纸 | Warm paper, up to three measures per page, raised glyphs and leaping lights |
 
-Run `jianpu prepare` with the reviewed proof and matched audio. Open the returned preview in the workbench, or save a direction with `{"presetId":"JianpuPaperCut"}` (substitute the desired ID). Derive the direction with the v2.4.1 runtime. The approved proof SVG and its note mapping remain the binding source. The two new layouts use pages engraved from the same checked notation.
+Run `jianpu prepare` with the reviewed proof and matched audio. Open the returned preview in the workbench, or save a direction with `{"presetId":"JianpuMarimba"}` (substitute the desired ID). Use a runtime installed from the matching Skill build. The approved proof SVG and its note mapping remain the binding source. The alternate layouts use pages engraved from the same checked notation.
+
+For sampled marimba, add `--instrument marimba` to `jianpu audio` after the user chooses sampled audio. This outputs `marimba.wav` and `marimba.wav.audio.json` for `jianpu prepare --audio` and `--audio-evidence`. Add `--loudness douyin` if requested for a measured −12 LUFS master with a true peak no higher than −1 dBTP. Selecting the visual preset in the workbench plays the audio already attached to the preview. To change the instrument, generate and audition the new master and prepare a new preview from it.
 
 For a v2.4.0 preview, run `jianpu prepare` again in a new folder with the same reviewed proof, score approval and matching audio evidence. Use the resulting layout evidence with the new direction. For rendering, use an updated runtime in a new folder and reuse existing compatible dependencies where available.
