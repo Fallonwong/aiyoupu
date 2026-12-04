@@ -1,3 +1,5 @@
+import {CottonStrike, cottonStrikeFrames} from './CottonStrike';
+import {StringMallet} from './StringMallet';
 import React, {useEffect, useMemo, useState} from 'react';
 import {Audio, Loop, OffthreadVideo, cancelRender, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
@@ -15,6 +17,7 @@ export type FlipNote = {
 };
 
 export type JianpuFlipDashboardProps = {
+  strikeStyle?: 'keys' | 'mallet';
   notes?: FlipNote[];
   scoreSrc?: string;
   scoreSegments?: {src?: string; markup?: string; originX: number}[];
@@ -45,14 +48,23 @@ const hillLift = (x: number, center: number, height: number) => {
   return distance >= 1 ? 0 : -height * (1 + Math.cos(Math.PI * distance)) / 2;
 };
 
-const hillPath = (baseY: number, height: number, center: number, sx: number, sy: number) => {
+const stringStart = -120;
+const stringEnd = 1920 + 120;
+
+const hillPath = (baseY: number, height: number, center: number, sx: number, sy: number, vibration?: (distance: number) => number) => {
   const points: string[] = [];
-  for (let x = 60; x <= 1860; x += 12) points.push(`${points.length ? 'L' : 'M'} ${x * sx} ${(baseY + hillLift(x, center, height)) * sy}`);
+  const start = vibration ? stringStart : 60;
+  const end = vibration ? stringEnd : 1860;
+  for (let x = start; x <= end; x += vibration ? 4 : 12) {
+    const y = baseY + hillLift(x, center, height) + (vibration?.(x-center) ?? 0);
+    points.push(`${points.length ? 'L' : 'M'} ${x * sx} ${y * sy}`);
+  }
   return points.join(' ');
 };
 
 /** A horizontal, reference-inspired stage around an unchanged Jianpu SVG. */
 export const JianpuFlipDashboard: React.FC<JianpuFlipDashboardProps> = ({
+  strikeStyle = 'keys',
   notes = [],
   scoreSrc = '',
   scoreSegments,
@@ -136,20 +148,30 @@ export const JianpuFlipDashboard: React.FC<JianpuFlipDashboardProps> = ({
     return [{left: segmentLeft, inner: moved, index: i}];
   }), [scoreInners, scoreSources, left, scale, scoreScaleX, horizontalStretch, focusX, systemTop, systemHeight, sx, scoreWidth, width]);
 
-  return <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: '#0c0908', color: '#f3f6f2'}}>
+  const isMallet = strikeStyle === 'mallet';
+
+  return <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: isMallet ? '#0d0a29' : '#0c0908', color: '#f3f6f2'}}>
     {audioSrc && <Audio src={staticFile(audioSrc)} />}
-    <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 100% 8%, #7b2c102f 0%, transparent 39%), radial-gradient(ellipse at 93% 82%, #ad4a1b20 0%, transparent 35%), linear-gradient(110deg,#0b0908 0%,#120c09 57%,#1b100b 100%)'}} />
+    <div style={{position: 'absolute', inset: 0, background: isMallet
+      ? 'linear-gradient(180deg,#0c0a2b 0%,#19103e 35%,#392071 67%,#211749 85%,#10122e 100%)'
+      : 'radial-gradient(ellipse at 100% 8%, #7b2c102f 0%, transparent 39%), radial-gradient(ellipse at 93% 82%, #ad4a1b20 0%, transparent 35%), linear-gradient(110deg,#0b0908 0%,#120c09 57%,#1b100b 100%)'}} />
     <div style={{position:'absolute',right:-180*sx,top:70*sy,width:1000*sx,height:830*sy,
-      background:'radial-gradient(ellipse at center,#ffad6868 0%,#e955143b 34%,#7a2b151c 57%,transparent 75%)',
+      background:isMallet
+        ? 'radial-gradient(ellipse at center,#8855ed66 0%,#6734bb38 39%,transparent 74%)'
+        : 'radial-gradient(ellipse at center,#ffad6868 0%,#e955143b 34%,#7a2b151c 57%,transparent 75%)',
       filter:`blur(${75*sx}px)`,mixBlendMode:'screen',opacity:0.82+0.11*Math.sin(frame/42)}} />
     <div style={{position:'absolute',right:-210*sx,top:-180*sy,width:760*sx,height:620*sy,
-      background:'radial-gradient(ellipse at center,#ffd19a61 0%,#ee722832 37%,transparent 73%)',
+      background:isMallet
+        ? 'radial-gradient(ellipse at center,#7059c447 0%,#4c36a52a 37%,transparent 73%)'
+        : 'radial-gradient(ellipse at center,#ffd19a61 0%,#ee722832 37%,transparent 73%)',
       filter:`blur(${82*sx}px)`,mixBlendMode:'screen',opacity:0.72+0.08*Math.sin(frame/57+1.2)}} />
-    <div style={{position: 'absolute', right: 0, top: 0, width: 600*sx, height: 1080*sy, opacity: 0.29,
-      backgroundImage: 'radial-gradient(circle,#ffb166 1.4px,transparent 1.6px)', backgroundSize: `${18*sx}px ${18*sy}px`,
+    <div style={{position: 'absolute', right: 0, top: 0, width: 600*sx, height: 1080*sy, opacity: isMallet ? 0.15 : 0.29,
+      backgroundImage: isMallet ? 'radial-gradient(circle,#c6acff .9px,transparent 1.4px)' : 'radial-gradient(circle,#ffb166 1.4px,transparent 1.6px)',
+      backgroundSize: `${18*sx}px ${18*sy}px`,
       maskImage: 'linear-gradient(to left,black,transparent 95%)'}} />
     <div style={{position: 'absolute', left: 0, top: 0, width: 1920*sx, height: 1080*sy,
-      background: 'linear-gradient(90deg,transparent 0%,#f06a2422 79%,#f7a34d2b 100%)', opacity: 0.38 + 0.08*Math.sin(frame/38)}} />
+      background: isMallet ? 'linear-gradient(90deg,#09081f44 0%,transparent 55%,#6d42bc24 100%)'
+        : 'linear-gradient(90deg,transparent 0%,#f06a2422 79%,#f7a34d2b 100%)', opacity: 0.38 + 0.08*Math.sin(frame/38)}} />
 
     <div style={{position: 'absolute', left: 90*sx, top: 72*sy, zIndex: 300}}>
       <div style={{fontFamily: 'Bodoni MT, Didot, Georgia, serif', fontSize: 68*sx, fontStyle: 'italic', letterSpacing: 2*sx, lineHeight: 1}}>{title}</div>
@@ -205,6 +227,56 @@ export const JianpuFlipDashboard: React.FC<JianpuFlipDashboardProps> = ({
         const keyScale=82/160*(1+0.025*breathe+0.055*hit);
         const isTreble=lane.hand==='right';
         const buttonColor=isTreble?rightColor:accentColor;
+        if (isMallet) {
+          const age = frame - Math.ceil(lastAttack);
+          const nextStrike = notes.find(note => note.hand === lane.hand && note.frame > frame);
+          const remaining = nextStrike ? Math.ceil(nextStrike.frame) - frame : Infinity;
+          const gap = age + remaining;
+          // Short intervals shorten the swing. Both ends meet the string on the attack frame.
+          const rebound = Math.sin(Math.min(1, age / (isTreble ? 4 : 6)) * Math.PI / 2);
+          const descent = Math.sin(Math.min(1, remaining / Math.min(5, gap / 2)) * Math.PI / 2);
+          const angle = (isTreble ? 17 : 14) * rebound * descent;
+          const press = isTreble ? 15 : 21;
+          const speed = isTreble ? 108 : 96;
+          const period = isTreble ? 4.3 : 5.4;
+          const decay = isTreble ? 6 : 8;
+          const span = Math.max(Math.abs(stringStart - focusX), Math.abs(stringEnd - focusX));
+          const ringTime = span / speed + 5 * decay;
+          // A chord excites the string once. The preceding strike can still be travelling outwards.
+          const ages = [...new Set(past.filter(note => note.hand === lane.hand && frame - note.frame < ringTime)
+            .map(note => frame - Math.ceil(note.frame)))];
+          const vibration = (distance: number) => {
+            const d = Math.abs(distance);
+            const falloff = Math.pow(0.5, d / 380);
+            let displacement = 0;
+            for (const strikeAge of ages) {
+              const dent = Math.exp(-((d / 28) ** 2) - strikeAge / 1.25);
+              const localAge = strikeAge - d / speed;
+              let oscillation = 0;
+              if (localAge > 0) {
+                oscillation = -Math.sin(2 * Math.PI * localAge / period)
+                  * Math.exp(-localAge / decay) * falloff;
+              }
+              displacement += press * (dent + oscillation);
+            }
+            // Compress overlapping strikes gently on fast notes.
+            return 32 * Math.tanh(displacement / 32);
+          };
+          const stringAtStrike = vibration(0);
+          const malletOffset = age === 0 ? stringAtStrike : age < 3 ? Math.min(0, stringAtStrike) : 0;
+          return <g key={lane.hand}>
+            <path d={hillPath(lane.base,lane.height,focusX,sx,sy,vibration)} fill="none"
+              stroke="#fff" strokeOpacity={0.88} strokeWidth={2.3*sx}
+              style={{filter:`drop-shadow(0 0 ${6*sx}px #e5d9ff70)`}}/>
+            <g transform={`translate(${focusX*sx} ${cy}) scale(${sx} ${sy})`}>
+              <g transform={`translate(0 ${32 * Math.tanh(press / 32)})`}>
+                {ages.filter(strikeAge => strikeAge < cottonStrikeFrames).map(strikeAge =>
+                  <CottonStrike key={frame - strikeAge} age={strikeAge} strength={isTreble ? 0.92 : 1.12} />)}
+              </g>
+              <StringMallet angle={angle} compression={malletOffset} color={buttonColor} bass={!isTreble}/>
+            </g>
+          </g>;
+        }
         return <g key={i}>
           <defs>
             <radialGradient id={`button-face-${i}`}><stop offset="0" stopColor={isTreble?'#d2baff':'#ffb679'} stopOpacity={0.22+0.17*breathe+0.13*hit}/><stop offset="0.52" stopColor={isTreble?'#30213e':'#5c2a19'} stopOpacity="0.92"/><stop offset="1" stopColor={isTreble?'#110d18':'#160d0b'}/></radialGradient>

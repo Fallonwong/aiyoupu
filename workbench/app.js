@@ -19,6 +19,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const jianpuStyles = {
   JianpuClassic: '石板灰 · 双手逐音光点',
   JianpuDualHill: '暖橙暗底 · 双山丘滑谱',
+  JianpuMarimba: '暮紫渐变 · 马林巴击弦',
   JianpuPaperCut: '暖纸白 · 剪纸浮起和紫橙跳光',
 };
 const formatTime = f => {
@@ -133,7 +134,7 @@ function paint() {
   const teaching = direction.presetId === 'TeachingLandscape';
   const jianpu = jianpuStyles[direction.presetId];
   const landscapeOption = $('cameraMode').querySelector('[value="landscape-classic"]');
-  landscapeOption.textContent = direction.presetId === 'JianpuDualHill' ? '横向滑谱' :
+  landscapeOption.textContent = ['JianpuDualHill', 'JianpuMarimba'].includes(direction.presetId) ? '横向滑谱' :
     direction.presetId === 'JianpuPaperCut' ? '三小节分页' : '横屏跟谱';
   // Keep flat projection and teaching typography fixed; zoom and focal shift
   // are valid framing choices and remain adjustable.
@@ -147,7 +148,7 @@ function paint() {
   for (const option of $('cameraMode').options) option.disabled = option.value === 'portrait-runway' && !state.pipelineAvailable;
   $('presetStatus').textContent = jianpu ? `16:9 · ${jianpu}` : `${direction.aspectRatio} · ${direction.cameraMode} · ${direction.pipeline}`;
   const multi = multiSystem();
-  $('compatHint').textContent = jianpu ? (direction.presetId === 'JianpuPaperCut' ? '每页最多三小节，触键时音符浮起。' : direction.presetId === 'JianpuDualHill' ? '简谱沿紫、橙两条山丘横向推进。' : '紫橙光点沿原简谱逐音跳动。') :
+  $('compatHint').textContent = jianpu ? (direction.presetId === 'JianpuPaperCut' ? '每页最多三小节，触键时音符浮起。' : direction.presetId === 'JianpuMarimba' ? '圆头槌敲击白弦，扬起棉絮。音色取决于加载的音轨。' : direction.presetId === 'JianpuDualHill' ? '简谱沿紫、橙两条山丘横向推进。' : '紫橙光点沿原简谱逐音跳动。') :
     teaching ? `教学预设固定白纸与 14 帧合流跃动${multi ? '；多行谱按当前行缓冲换行' : ''}。缩放与焦点可调。` : direction.cameraMode === 'portrait-runway' ? '跑道需要连续谱带。' : direction.cameraMode === 'landscape-classic' ? '横屏全页跟谱。' : '竖屏动态聚焦。';
   if (state.timeline?.symbolic?.playback?.kind === 'jianpu/v1' && !state.timeline.jianpuPresentation) {
     $('compatHint').textContent += ' 从已确认的简谱重新准备一次，即可使用双山丘和剪纸。';

@@ -1,6 +1,6 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import {scoreAttackEvents,scoreChordGeometry} from './ScoreChordGeometry';
+import {scoreAttackEvents,scoreChordGeometry,type ChordFlightGeometry} from './ScoreChordGeometry';
 
 export type ScoreNote = {x:number;y:number;pitch?:string;attack?:boolean;tieStart?:boolean;tieStop?:boolean;
   part?:string;voice?:string;staff?:number;durationFrames?:number;soundingEndFrame?:number};
@@ -77,10 +77,12 @@ export const ScoreNoteLeap:React.FC<ScoreNoteLeapProps> = ({
   }
 
   const semantic=events.some(e=>(e.notes??[e]).some(n=>n.tieStart||n.tieStop||n.attack===false||n.durationFrames!==undefined));
-  const chord=followChordNotes||semantic?scoreChordGeometry(events,frame,arcHeight,trailFrames,18,preciseLandings):null;
+  const chord=followChordNotes||semantic?scoreChordGeometry(events,frame,arcHeight,trailFrames,18,preciseLandings,!pulseOnly):null;
   const visibleSegments=pulseOnly?[]:chord?.segments??segments;
-  const visibleHeads=pulseOnly?[]:chord?.heads??(head?[head]:[]);
+  const visibleHeads:ChordFlightGeometry['heads']=pulseOnly?[]:chord?.heads??(head?[head]:[]);
   const visibleTails=pulseOnly?[]:chord?.tails??[tail];
+  const sustainingHeads = new Map((chord?.heads ?? []).filter(head => head.sustaining)
+    .map(head => [`${head.attackFrame}:${head.x}:${head.y}`, head.opacity ?? 1]));
 
   return <svg className={className} width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{overflow:'visible',...style}}>
     {(() => {
@@ -97,7 +99,8 @@ export const ScoreNoteLeap:React.FC<ScoreNoteLeapProps> = ({
       const life=pulseOnly?Math.max(1,pulseFrames):highlightFrames;
       // Once a notehead has finished glowing it has no remaining visual role.
       // Unmount it instead of accumulating hundreds of invisible SVG filters.
-      if(!isHeld&&inactiveNoteOpacity===0&&age>=Math.max(life,rippleRing?rippleFrames:0)) return null;
+      if(!isHeld&&inactiveNoteOpacity===0&&age>=Math.max(life,rippleRing?rippleFrames:0)&&
+        !(event.notes??[event]).some(n=>sustainingHeads.has(`${event.frame}:${n.x}:${n.y}`))) return null;
       const strength=isHeld?Math.max(.7,1-age/life):Math.max(0,1-age/life);
       const showRipple=rippleRing&&age<rippleFrames;
       const rippleT=showRipple?age/rippleFrames:0;
@@ -108,14 +111,18 @@ export const ScoreNoteLeap:React.FC<ScoreNoteLeapProps> = ({
       // Only the most recently struck notehead breathes. Older notes return to
       // their engraved state, so teaching mode has one pulse instead of a stack.
       if (pulseOnly && i !== lastActive) return null;
-      return <g key={i}>{(event.notes??[event]).filter(n=>n.attack!==false&&!n.tieStop).map((n,j)=><g key={j}>
+      const arrivalOpacity=chord?.arrival?.frame===event.frame?chord.arrival.opacity:1;
+      return <g key={i} opacity={arrivalOpacity}>{(event.notes??[event]).filter(n=>n.attack!==false&&!n.tieStop).map((n,j)=>{
+        const heldAlpha = sustainingHeads.get(`${event.frame}:${n.x}:${n.y}`) ?? 0;
+        const noteOpacity = Math.max(Math.min(.24, heldAlpha), inactiveNoteOpacity + strength * (1 - inactiveNoteOpacity));
+        return <g key={j}>
         {showRipple&&<>
           <ellipse cx={n.x} cy={n.y} rx={rippleRadius*1.15} ry={rippleRadius*0.85} fill="none" stroke={glowColor} strokeWidth={rippleStroke+2.5} opacity={ringOpacity*0.45} style={{filter:`blur(${2+glowStrength*2}px)`}}/>
           <ellipse cx={n.x} cy={n.y} rx={rippleRadius*1.15} ry={rippleRadius*0.85} fill="none" stroke={rippleColor??(glowStrength>0?glowColor:color)} strokeWidth={rippleStroke} opacity={ringOpacity*0.9} style={{filter:`drop-shadow(0 0 6px ${glowColor})`}}/>
         </>}
         {glowStrength>0&&strength>0&&<ellipse cx={n.x} cy={n.y} rx={hitNoteRx*1.5*pulseScale} ry={hitNoteRy*(10/6)*pulseScale} fill={glowColor} opacity={strength*.5} style={{filter:`blur(${Math.max(2,(4+glowStrength)*pulseScale)}px)`}}/>}
-        <ellipse cx={n.x} cy={n.y} rx={(hitNoteRx+strength*3)*pulseScale} ry={(hitNoteRy+strength*2)*pulseScale} transform={`rotate(-18 ${n.x} ${n.y})`} fill={color} fillOpacity={strength*.25} stroke={glowStrength>0&&strength>.2?glowColor:color} strokeWidth={Math.max(.6,(1.5+strength)*pulseScale)} opacity={inactiveNoteOpacity+strength*(1-inactiveNoteOpacity)} style={{filter:`drop-shadow(0 0 ${Math.max(1,(2+strength*7)*pulseScale)}px ${glowStrength>0?glowColor:color})`}} />
-      </g>)}</g>;
+        <ellipse cx={n.x} cy={n.y} rx={(hitNoteRx+strength*3)*pulseScale} ry={(hitNoteRy+strength*2)*pulseScale} transform={`rotate(-18 ${n.x} ${n.y})`} fill={color} fillOpacity={strength*.25} stroke={glowStrength>0&&strength>.2?glowColor:color} strokeWidth={Math.max(.6,(1.5+strength)*pulseScale)} opacity={noteOpacity} style={{filter:`drop-shadow(0 0 ${Math.max(1,(2+strength*7)*pulseScale)}px ${glowStrength>0?glowColor:color})`}} />
+      </g>;})}</g>;
     })})()}
     {taperTrail ? (
       <>
@@ -160,7 +167,7 @@ export const ScoreNoteLeap:React.FC<ScoreNoteLeapProps> = ({
         <polyline points={points.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke={glowStrength>0?glowColor:color} strokeWidth={trailWidth} strokeLinecap="round" style={{filter:`drop-shadow(0 0 5px ${glowColor})`}}/>
       </React.Fragment>)}</>
     )}
-    {visibleHeads.map((head,i)=><g key={i}>
+    {visibleHeads.map((head,i)=><g key={head.attackFrame === undefined ? `flight-${i}` : `attack-${head.attackFrame}:${head.x}:${head.y}`} opacity={head.opacity}>
       {glowStrength>0&&<><circle cx={head.x} cy={head.y} r={10+glowStrength*7} fill={glowColor} opacity={.55} style={{filter:`blur(${6+glowStrength*3}px)`}}/><circle cx={head.x} cy={head.y} r={7+glowStrength} fill={glowColor} style={{filter:`drop-shadow(0 0 8px ${glowColor})`}}/></>}
       {starburst&&<path d={`M${head.x-19},${head.y} H${head.x+19} M${head.x},${head.y-19} V${head.y+19}`} stroke={coreColor} strokeWidth={1} opacity={.85} style={{filter:`drop-shadow(0 0 4px ${glowColor})`}}/>}
       <circle cx={head.x} cy={head.y} r={13} fill={color} opacity={.14}/><circle cx={head.x} cy={head.y} r={4.5} fill={coreColor} style={{filter:`drop-shadow(0 0 9px ${glowColor}) drop-shadow(0 0 3px ${glowColor})`}}/>

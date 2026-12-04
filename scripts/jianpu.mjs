@@ -113,7 +113,7 @@ function usage() {
     'jianpu image-audit --capture capture.json --draft recognition.jianpu.json --out audit-dir',
     'jianpu proof --source score.jianpu.json --out proof-dir [--image-audit image-audit.json]',
     'jianpu review --proof proof-dir --out review-dir [--reference original-crop.png]',
-    'jianpu audio --proof proof-dir --score-approval approval.json --musescore MuseScore4.exe --soundfont "MS Basic.sf3" --out audio-dir',
+    'jianpu audio --proof proof-dir --score-approval approval.json --musescore MuseScore4.exe --soundfont "MS Basic.sf3" --out audio-dir [--instrument piano|marimba] [--loudness douyin]',
     'jianpu prepare --proof proof-dir --score-approval approval.json --browser browser.exe --out bundle-dir [--audio path --audio-evidence receipt.json] [--map reviewed-recording-map.json] [--title title --subtitle subtitle --direction direction.json --row-pan-scale 1.25]',
   ]};
 }
@@ -144,32 +144,36 @@ export function jianpuMain(argv) {
     return requestReview({stage:'score',out,sourceType:'jianpu-image',musicSha256:data.symbolic.scoreSha256,
       files:[data.check.source,data.checkFile,data.svg,data.check.imageAudit,audit.capture,audit.original,audit.comparison,...(options.reference?[options.reference]:[])],
       display:[...(options.reference?[options.reference]:[]),audit.comparison,audit.original,data.svg],
-      notes:['请核对整张原谱与 '+audit.measures.length+' 小节逐节对照。','确认使用原录音、采样钢琴或静音，再锁定本版谱面。']});
+      notes:['请核对整张原谱与 '+audit.measures.length+' 小节逐节对照。','确认使用原录音、采样音色或静音，再锁定本版谱面。']});
   }
   if (command === 'review') return requestReview({
     stage:'score', out, sourceType:'jianpu-json', musicSha256:data.symbolic.scoreSha256,
     files:[data.check.source, data.checkFile, data.svg, ...(options.reference ? [options.reference] : [])],
     display:[...(options.reference ? [options.reference] : []), data.svg],
-    notes:['请核对简谱数字、节奏与换行，以及实际出现的声部、连音、力度和歌词。', '请选择录音、采样钢琴或静音。'],
+    notes:['请核对简谱数字、节奏与换行，以及实际出现的声部、连音、力度和歌词。', '请选择录音、采样音色或静音。'],
   });
   const review = sameApproval(data, need('score-approval'));
   const choice = approvalAudioChoice(review);
   if (command === 'audio') {
-    if (choice !== 'synthesize') fail('AUDIO_DECISION_MISMATCH', 'Score approval does not select sampled piano.');
+    if (choice !== 'synthesize') fail('AUDIO_DECISION_MISMATCH', 'Score approval does not select sampled audio.');
+    const instrument = options.instrument ?? 'piano';
+    if (options.loudness !== undefined && options.loudness !== 'douyin') fail('JIANPU_ARGUMENT_INVALID', '--loudness douyin');
+    const xml = jianpuAudioXml(data.check.score, data.symbolic, instrument);
     const musescore = path.resolve(need('musescore')), soundfont = path.resolve(need('soundfont'));
     const timeline = makeTimeline(data, null, idealMap(data.check, data.symbolic));
     fs.mkdirSync(out, {recursive:false});
     const transport = path.join(out,'playback-only.musicxml');
-    fs.writeFileSync(transport, jianpuAudioXml(data.check.score, data.symbolic), {flag:'wx'});
+    fs.writeFileSync(transport, xml, {flag:'wx'});
     const midi = path.join(out,'playback-probe.mid');
     const probeLog = path.join(out,'playback-probe.command.json');
     executeLogged(musescore, ['-o', midi, transport], {cwd:out, log:probeLog});
-    const audit = auditJianpuAudio(data.check.score, data.symbolic, fs.readFileSync(midi));
+    const audit = auditJianpuAudio(data.check.score, data.symbolic, fs.readFileSync(midi), undefined, instrument);
     write(path.join(out,'playback-audit.json'), {schema:'aiyoupu-jianpu-playback-audit/v1', ...audit,
+      ...(instrument !== 'piano' ? {instrument} : {}),
       scoreSha256:data.symbolic.scoreSha256, fingerprints:Object.fromEntries([midi, transport, musescore, probeLog].map(file => [path.resolve(file),hash(file)]))});
     const result = renderScoreAudio({musicxml:transport, timeline:{...timeline, sourceMusicxmlSha256:hash(transport)},
-      musescore, soundfont, out:path.join(out,'piano-raw.wav')});
-    return masterAudio({evidence:result.evidence, timeline, out:path.join(out,'piano.wav')});
+      musescore, soundfont, out:path.join(out,instrument+'-raw.wav')});
+    return masterAudio({evidence:result.evidence, timeline, out:path.join(out,instrument+'.wav'), loudness:options.loudness});
   }
   if (command !== 'prepare') fail('JIANPU_COMMAND_INVALID', command);
   need('browser');
@@ -184,15 +188,16 @@ export function jianpuMain(argv) {
       if (evidence.kind !== 'sampled-score-export') fail('AUDIO_DECISION_MISMATCH', 'Use the approved sampled export.');
       const auditFile = path.join(path.dirname(receipt),'playback-audit.json');
       const audit = read(auditFile);
+      const instrument = audit.instrument ?? 'piano';
       const transport = Object.keys(audit.fingerprints ?? {}).find(file => path.basename(file) === 'playback-only.musicxml');
       const midi = Object.keys(audit.fingerprints ?? {}).find(file => path.basename(file) === 'playback-probe.mid');
       if (audit.schema !== 'aiyoupu-jianpu-playback-audit/v1' || audit.scoreSha256 !== data.symbolic.scoreSha256 ||
-          !transport || !midi || audit.fingerprints[transport] !== sha256(jianpuAudioXml(data.check.score, data.symbolic)) ||
+          !transport || !midi || audit.fingerprints[transport] !== sha256(jianpuAudioXml(data.check.score, data.symbolic, instrument)) ||
           evidence.fingerprints[transport] !== audit.fingerprints[transport] ||
           Object.entries(audit.fingerprints).some(([file,digest]) => hash(file) !== digest)) {
         fail('JIANPU_AUDIO_AUDIT_STALE', 'Regenerate the sampled export with the current approved score.');
       }
-      auditJianpuAudio(data.check.score, data.symbolic, fs.readFileSync(midi));
+      auditJianpuAudio(data.check.score, data.symbolic, fs.readFileSync(midi), undefined, instrument);
     }
     map = options.map ? read(options.map) : idealMap(data.check, data.symbolic, {audio, evidence:receipt, leadSeconds:evidence.mix?.leadSeconds});
   } else map = idealMap(data.check, data.symbolic);

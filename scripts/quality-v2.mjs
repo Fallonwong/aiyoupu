@@ -133,8 +133,8 @@ export function validateProduction(config,props){
     config.preset!=='JianpuClassic'&&props.timeline.jianpuPresentation?.schema!=='aiyoupu-jianpu-presentation/v1'))
     failConfig('Jianpu presets require the same explicit preset and its approved Jianpu layout');
   if(jianpu){
-    const theme={JianpuClassic:'slate-gray',JianpuDualHill:'obsidian-dark',JianpuPaperCut:'pure-white'}[config.preset];
-    const texture=config.preset==='JianpuDualHill'?'metallic-screen':'black-multiply';
+    const theme={JianpuClassic:'slate-gray',JianpuDualHill:'obsidian-dark',JianpuMarimba:'obsidian-dark',JianpuPaperCut:'pure-white'}[config.preset];
+    const texture=['JianpuDualHill','JianpuMarimba'].includes(config.preset)?'metallic-screen':'black-multiply';
     if(config.aspectRatio!=='16:9'||config.theme!==theme||visual?.cameraMode!=='landscape-classic'||
       visual?.texture!==texture||visual?.pipeline!=='full-score'||visual?.typographyStyle!=='bodoni-royal')
       failConfig('Use the fixed horizontal presentation for this Jianpu preset');

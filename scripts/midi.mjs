@@ -1,5 +1,5 @@
 // Strict SMF format 0/1 reader. PPQN timing and tempo map; no inferred hand/layout.
-export function parseMidi(buffer) {
+export function parseMidi(buffer, {includePrograms = false} = {}) {
   let offset = 0;
   const fail = (message) => { throw new Error(`MIDI: ${message}`); };
   const readChunk = (expected) => {
@@ -24,6 +24,7 @@ export function parseMidi(buffer) {
     const data = readChunk('MTrk');
     let p = 0, tick = 0, running = null, ended = false;
     const active = new Map();
+    const programs = new Map();
     const byte = () => { if (p >= data.length) fail(`truncated track ${track}`); return data[p++]; };
     const vlq = () => {
       let value = 0;
@@ -53,9 +54,11 @@ export function parseMidi(buffer) {
         const kind = status >> 4, channel = status & 15;
         const a = datum(), b = kind === 0xc || kind === 0xd ? 0 : datum();
         const key = `${channel}:${a}`;
+        if (kind === 12 && includePrograms) programs.set(channel, a);
         if (kind === 9 && b > 0) {
           const queue = active.get(key) || [];
-          queue.push({ track, channel, pitch: a, velocity: b, startTick: tick }); active.set(key, queue);
+          queue.push({ track, channel, pitch: a, velocity: b, startTick: tick,
+            ...(includePrograms ? {program: programs.get(channel) ?? 0} : {}) }); active.set(key, queue);
         } else if (kind === 8 || (kind === 9 && b === 0)) {
           const queue = active.get(key);
           if (!queue?.length) fail(`unmatched note-off in track ${track}, channel ${channel}, pitch ${a}`);

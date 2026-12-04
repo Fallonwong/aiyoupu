@@ -1,10 +1,16 @@
 import type {ScoreAttack,ScoreNote} from './ScoreNoteLeap';
 
 type Point = ScoreNote;
+type Head = Point & {
+  opacity?: number;
+  attackFrame?: number;
+  sustaining?: boolean;
+};
 export type ChordFlightGeometry = {
-  heads: Point[];
+  heads: Head[];
   tails: Point[][];
   segments: {p1: Point; p2: Point; t: number}[];
+  arrival?: {frame: number; opacity: number};
 };
 
 /** Animation visits real attacks only. Written tie continuations extend the
@@ -40,6 +46,32 @@ const notesOf = (e: ScoreAttack): Point[] => {
   return [...new Map(notes.map(n => [`${n.x}:${n.y}`, n])).values()]
     .sort((a, b) => a.y - b.y || a.x - b.x);
 };
+
+const holdFrames = 60;
+const fadeFrames = 6;
+const isSounding = (note: Point, attack: ScoreAttack, frame: number) =>
+  note.durationFrames !== undefined && frame < attack.frame + note.durationFrames;
+const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
+
+/** A released note leaves a bounded afterglow at its actual attack position. */
+const heldOpacity = (note: Point, attack: ScoreAttack, next: ScoreAttack, frame: number) => {
+  const age = frame - Math.ceil(attack.frame);
+  const gap = Math.ceil(next.frame) - Math.ceil(attack.frame);
+  const end = Math.min(gap, holdFrames);
+  const envelope = 1 - .8 * clamp01(age / Math.max(1, end));
+  const lifetime = gap > holdFrames ? clamp01((holdFrames - age) / fadeFrames) : 1;
+  return Math.max(isSounding(note, attack, frame) ? .24 : 0, envelope * lifetime);
+};
+
+const stationaryHeads = (attack: ScoreAttack, frame: number, opacity: (note: Point) => number): Head[] =>
+  notesOf(attack).flatMap(note => {
+    const alpha = opacity(note);
+    return alpha > 0 ? [{
+      x: note.x, y: note.y, opacity: alpha, attackFrame: attack.frame,
+      sustaining: isSounding(note, attack, frame),
+    }] : [];
+  });
+
 const connected = (a: ScoreAttack, b: ScoreAttack, precise = false) => {
   const sa = (a as ScoreAttack & {systemId?: string | number}).systemId;
   const sb = (b as ScoreAttack & {systemId?: string | number}).systemId;
@@ -98,6 +130,7 @@ const flightPoints = (pairs: ReturnType<typeof pairsOf>, t: number, arc: number,
  */
 export const scoreChordGeometry = (
   events: ScoreAttack[] = [], frame = 0, arcHeight = 42, trailFrames = 16, fusionDistance = 18, preciseLandings = false,
+  showBrokenLinkGlow = false,
 ): ChordFlightGeometry => {
   events=scoreAttackEvents(events);
   const result: ChordFlightGeometry = {heads: [], tails: [], segments: []};
@@ -105,7 +138,7 @@ export const scoreChordGeometry = (
   let current = events.findIndex(e => e.frame > frame);
   current = current < 0 ? events.length - 1 : current - 1;
   const a = events[current], b = events[current + 1];
-  const landing=preciseLandings&&Math.ceil(a.frame)===frame;
+  const landing=(preciseLandings || showBrokenLinkGlow)&&Math.ceil(a.frame)===frame;
   const sounding=notesOf(a).filter(n=>n.durationFrames===undefined||frame<a.frame+n.durationFrames);
   if (landing) result.heads=notesOf(a).map(n=>({x:n.x,y:n.y}));
   else if (!b || frame === a.frame) result.heads = sounding.map(n=>({x:n.x,y:n.y}));
@@ -114,10 +147,26 @@ export const scoreChordGeometry = (
     const points = flightPoints(pairsOf(notesOf(a), notesOf(b),b.frame-a.frame,preciseLandings), t, arcHeight, fusionDistance);
     result.heads = [...new Map(points.map(p => [`${p.x}:${p.y}`, p])).values()];
   }
-  // A break blocks flight, not the light at a note that is still sounding.
-  // No destination core is created until that hand actually attacks again.
-  if(preciseLandings&&!result.heads.length&&b)
+  if (showBrokenLinkGlow && b && !connected(a, b, preciseLandings)) {
+    result.heads = stationaryHeads(a, frame, note => heldOpacity(note, a, b, frame));
+  } else if(preciseLandings&&!result.heads.length&&b) {
     result.heads=sounding.filter(n=>n.durationFrames!==undefined).map(n=>({x:n.x,y:n.y}));
+  }
+  if (showBrokenLinkGlow && current > 0) {
+    const previous = events[current - 1];
+    const age = frame - Math.ceil(a.frame);
+    if (age < fadeFrames && !connected(previous, a, preciseLandings)) {
+      const progress = clamp01(age / (fadeFrames - 1));
+      const opacity = .25 + .75 * progress;
+      result.arrival = {frame: a.frame, opacity};
+      result.heads = result.heads.map(head => ({...head, opacity: (head.opacity ?? 1) * opacity}));
+      // Old and new cores have separate coordinates and identities. The new
+      // core can only appear on its own attack frame, while the old one fades.
+      const outgoing = stationaryHeads(previous, frame, note =>
+        heldOpacity(note, previous, a, Math.ceil(a.frame) - 1) * (1 - progress));
+      result.heads.push(...outgoing);
+    }
+  }
   if (trailFrames <= 0) return result;
   const start = frame - trailFrames;
   for (let i = current; i >= 0; i--) {
