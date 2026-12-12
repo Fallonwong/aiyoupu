@@ -11,7 +11,7 @@ import {requireApproval} from './review.mjs';
 import {
   CAMERA_LIMITS,DIRECTION_SCHEMA,PREVIEW_SCHEMA,TEACHING_MULTI_SYSTEM_SCALE,
   extractPresets,normalizeDirection,deriveSceneProps,productionFromDirection,
-  propsSha256,validatePreparedPreview,directionPrompt,teachingDefaultScale,presetsForTimeline,
+  propsSha256,validatePreparedPreview,directionPrompt,teachingDefaultScale,presetsForTimeline,resolvePresetId,
 } from './workbench-core.mjs';
 
 export {CAMERA_LIMITS,DIRECTION_SCHEMA,PREVIEW_SCHEMA,TEACHING_MULTI_SYSTEM_SCALE,extractPresets,normalizeDirection,deriveSceneProps,productionFromDirection,propsSha256,validatePreparedPreview,directionPrompt};
@@ -44,8 +44,10 @@ export function preparePreview({timeline,score,audio,title='',subtitle='',label=
  if(!score||!fs.statSync(score,{throwIfNoEntry:false})?.isFile())throw failure('SCORE_MISSING',String(score),'Supply the SVG produced with this timeline.');
  if(audio&&!fs.statSync(audio,{throwIfNoEntry:false})?.isFile())throw failure('AUDIO_MISSING',String(audio),'Remove the optional audio or supply the real same-arrangement file.');
  const base=validatePreparedPreview({title,subtitle,label,chineseTitle,timeline,scoreSrc:'assets/'+path.basename(score),audioSrc:audio?'assets/'+path.basename(audio):null,provenance:{kind:'agent-prepared'}});
- const presets=presetsForTimeline(extractPresets(skillRoot).presets,timeline);
- const d=normalizeDirection(direction??{presetId:'SlateClassic'},presets,{pipelineAvailable:timeline.scorePipeline==='score-strip'});
+ const catalog=extractPresets(skillRoot),presets=presetsForTimeline(catalog.presets,timeline);
+ const requested=direction??{presetId:'SlateClassic'};
+ const presetId=resolvePresetId(requested.presetId,presets,catalog.names)??requested.presetId;
+ const d=normalizeDirection({...requested,presetId},presets,{pipelineAvailable:timeline.scorePipeline==='score-strip'});
  fs.mkdirSync(path.join(previewDir,'assets'),{recursive:true});
  fs.copyFileSync(score,path.join(previewDir,'assets',path.basename(score)),fs.constants.COPYFILE_EXCL);
  if(audio)fs.copyFileSync(audio,path.join(previewDir,'assets',path.basename(audio)),fs.constants.COPYFILE_EXCL);
@@ -64,8 +66,10 @@ function directionPaths(preview,outRoot=path.dirname(preview)){return {outRoot:p
 
 export function materializeDirection({preview,direction,id,save=false,outRoot,origin='agent'}){
  const p=previewManifest(preview),catalog=extractPresets(skillRootOf()),presets=presetsForTimeline(catalog.presets,p.timeline);
- const chosePreset=direction&&direction.presetId&&direction.presetId!==p.defaultDirection?.presetId;
- const supplied={...(direction??{}),presetId:(direction??p.defaultDirection??{}).presetId??p.defaultDirection?.presetId??'SlateClassic'};
+ const requested=direction?.presetId??p.defaultDirection?.presetId??'SlateClassic';
+ const presetId=resolvePresetId(requested,presets,catalog.names)??requested;
+ const chosePreset=direction?.presetId&&presetId!==p.defaultDirection?.presetId;
+ const supplied={...(direction??{}),presetId};
  const d=normalizeDirection(chosePreset?supplied:{...(p.defaultDirection??{}),...supplied},presets,{pipelineAvailable:!!p.pipelineAvailable});
  // A teaching direction gets a sensible zoom default, but an explicit scale
  // from the Agent or console always wins and is persisted with the direction.

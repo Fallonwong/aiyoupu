@@ -29,16 +29,17 @@
 
 ### 更多画面效果
 
-![钢琴跟谱视频效果展示](assets/showcase/real-gallery.jpg)
+![Canon in D 实际渲染对比，从左到右为经典黑底浮空横屏、深蓝横屏跟谱、黑曜石动态聚焦](assets/showcase/real-gallery.jpg)
 
-同一首作品可以选择不同的背景、构图和镜头风格。
+三款预设使用《Canon in D》的同一乐谱、录音和画面时刻。表中顺序与对比图一致。
 
-### 横屏官方预设（中文对照）
+### 展示预设
 
 | 预设 | 画幅 / 运镜 | 主题 / 质感 |
 |---|---|---|
 | 经典黑底浮空横屏 ClassicFloatingLandscape | 16:9 横屏 / 经典 3D 浮空跟谱 | 黑曜石暗夜极黑 / 金属通透发光 |
 | 深蓝横屏跟谱 SapphireLandscape | 16:9 横屏 / 经典 3D 浮空跟谱 | 普鲁士深蓝星海 / 金属通透发光 |
+| 黑曜石动态聚焦 ObsidianFocus | 9:16 竖屏 / 动态聚焦 | 黑曜石暗夜 / 金属通透发光 |
 
 想调用「经典 3D 浮空跟谱 16:9 横屏」，告诉 Agent 「用 ClassicFloatingLandscape」或「经典黑底浮空横屏」。Agent 会先用 `aiyoupu direction presets --name <名称>` 确认目标模板存在，再保存方向；找不到匹配模板会直接停下问你，不会静默替换成其他横屏预设。
 
@@ -63,7 +64,7 @@
 
 ## 快速开始
 
-1. 从[下载页](https://github.com/Fallonwong/aiyoupu/releases/tag/v2.4.2)下载 `aiyoupu-2.4.2.zip`。
+1. 从 [GitHub Releases](https://github.com/Fallonwong/aiyoupu/releases) 下载 ZIP。经典黑底浮空横屏从 v2.4.3 起提供。
 2. 解压后，将 `aiyoupu` 文件夹放入所用 Agent 的 Skill 目录。不同 Agent 的安装位置见[使用指南](README_使用说明.md)。
 3. 开启新对话，提供素材，并告诉 Agent：
 

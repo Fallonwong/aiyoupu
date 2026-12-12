@@ -24,12 +24,12 @@
       "sha256": "c07fdf1d0f858a39eb13c35ddeb7fec4a49148eb395f28c99d8adf1780d1eecc"
     },
     "README.md": {
-      "bytes": 8440,
-      "sha256": "718854b58e8f4455071402c549d43732604e99e4eb95c6d2c4a176c7449104e2"
+      "bytes": 8678,
+      "sha256": "4db3babf4cb61d1d2ffde51fed1d20734cf66e3ddfc4835b745c38f59faa791f"
     },
     "README_使用说明.md": {
-      "bytes": 3909,
-      "sha256": "44ae9b5aeb44aad2cd8d07fe26aa1c57f739e6e681006739f0c479ecfa0777d8"
+      "bytes": 4248,
+      "sha256": "248a21d07aff3ace179fed4d31f6a871d6e6fe44a84e749acdfa6562b021c07b"
     },
     "SKILL.md": {
       "bytes": 17303,
@@ -92,8 +92,8 @@
       "sha256": "bdbaf1385e7447903f39ecddb86afa582dd87a9e73f9adc037b068970af7858e"
     },
     "assets/showcase/real-gallery.jpg": {
-      "bytes": 251965,
-      "sha256": "d2297635dcff56a9c75b103bbf9d9597751504a608638270d75aef4af5146453"
+      "bytes": 113040,
+      "sha256": "905e9e4b85b3fc85339c6c3f69f6b59bcee441984782f8d9c96f7df4eebc2773"
     },
     "assets/showcase/real-landscape-16x9.jpg": {
       "bytes": 287825,
@@ -396,12 +396,12 @@
       "sha256": "73eea33f7de50f5322f67930e85f5ebd482908229e20b7928d1fb836745334ba"
     },
     "scripts/direction-cli.mjs": {
-      "bytes": 8552,
-      "sha256": "f45c5324eac0e56aca34a3d5275926c98b901283dd2c35c25662a6c737eae9d3"
+      "bytes": 8577,
+      "sha256": "69a75d8e3f5621668b24f3a18306f509e1ee1b4e2dd01a028b30f6d0a9a65d79"
     },
     "scripts/direction-engine.mjs": {
-      "bytes": 22396,
-      "sha256": "9ccffda35eb6862f46e4bdea35ddcfcfde7c91c1cd61cd4e58b9486f543b69f3"
+      "bytes": 22615,
+      "sha256": "ef41d63dd2c9b9448baec1650a09f083e9bf3d7b767a40ad36dcb5ebee9b8ebf"
     },
     "scripts/doctor.mjs": {
       "bytes": 4014,
@@ -548,8 +548,8 @@
       "sha256": "7f3bfd769805fc8b66c1991c5eb5dbc11e1dc61c4012ebe06766d8c6f0e5b6ae"
     },
     "scripts/workbench-core.mjs": {
-      "bytes": 25332,
-      "sha256": "42f4c874b0c5c06db5b983c9b0b40f82127931132e3deee56ed6a39785270fe8"
+      "bytes": 24883,
+      "sha256": "ea4c41105539bbdc545480560ee671e882b1806282d04c68ad1d1916445f7fa1"
     },
     "scripts/workbench-engrave-bridge.mjs": {
       "bytes": 4414,

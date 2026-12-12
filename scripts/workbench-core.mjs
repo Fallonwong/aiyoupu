@@ -74,7 +74,7 @@ export function extractPresets(skillRoot){
 }
 
 export const PRESET_ALIASES = Object.freeze({
-  ClassicFloatingLandscape: ['经典黑底浮空横屏','经典3D浮空跟谱','经典浮空横屏','经典横屏浮空跟谱','经典浮空跟谱横屏','classic floating landscape','classic-floating-landscape'],
+  ClassicFloatingLandscape: ['经典黑底浮空横屏','经典3D浮空跟谱','经典3D浮空跟谱16:9横屏','经典浮空横屏','经典横屏浮空跟谱','经典浮空跟谱横屏','classic floating landscape','classic-floating-landscape'],
   SapphireLandscape: ['深蓝横屏跟谱','深蓝3D浮空横屏','深蓝横屏浮空跟谱','sapphire landscape','sapphire-landscape'],
   SlateClassic: ['经典石板灰','石板灰','slate classic','slate-classic'],
   SapphireRunway: ['深蓝纵深跑道','深蓝跑道','sapphire runway','sapphire-runway'],
@@ -89,9 +89,7 @@ export function normalizePresetToken(raw){
   return String(raw ?? '')
     .replace(/[：:]/g, ':')
     .replace(/[·‧・]/g, '·')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*:\s*/g, ':')
-    .trim()
+    .replace(/\s+/g, '')
     .toLowerCase();
 }
 
@@ -101,22 +99,11 @@ export function resolvePresetId(raw, presets, names = {}){
   const ids = presets.map(p => p.id);
   const exact = ids.find(id => normalizePresetToken(id) === token);
   if(exact) return exact;
-  const aliases = new Map();
-  for(const [id, list] of Object.entries(PRESET_ALIASES)){
-    for(const alias of list) aliases.set(normalizePresetToken(alias), id);
-  }
-  for(const id of ids){
-    const display = normalizePresetToken(names[id] ?? '');
-    if(display && !aliases.has(display)) aliases.set(display, id);
-    if(display && display.startsWith('ai有谱·')) aliases.set(display.slice('ai有谱·'.length), id);
-  }
-  if(aliases.has(token)) return aliases.get(token);
-  const contained = [...aliases.entries()]
-    .filter(([alias]) => alias.length >= 4 && token.includes(alias))
-    .map(([, id]) => id);
-  const unique = [...new Set(contained)];
-  if(unique.length === 1) return unique[0];
-  return null;
+  const matches = ids.filter(id => {
+    const display = normalizePresetToken(names[id]);
+    return [display, display.replace(/^ai有谱·/, ''), ...(PRESET_ALIASES[id] ?? []).map(normalizePresetToken)].includes(token);
+  });
+  return matches.length === 1 ? matches[0] : null;
 }
 export function normalizeDirection(input,presets,{pipelineAvailable=true}={}){
  if(!input||typeof input!=='object')throw failure('DIRECTION_INVALID','Direction is missing','Choose a preset and complete parameters.');

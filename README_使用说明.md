@@ -4,7 +4,7 @@ AI有谱帮助你把钢琴乐谱做成跟随音乐演奏的视频。你负责提
 
 ## 安装
 
-1. 从[下载页](https://github.com/Fallonwong/aiyoupu/releases/tag/v2.4.2)下载 `aiyoupu-2.4.2.zip` 并解压。
+1. 从 [GitHub Releases](https://github.com/Fallonwong/aiyoupu/releases) 下载 ZIP 并解压。经典黑底浮空横屏从 v2.4.3 起提供。
 2. 将解压得到的 `aiyoupu` 文件夹放入当前 Agent 的 Skill 目录。Codex 常见位置是用户目录下的 `.agents/skills/`；其他 Agent 使用各自的技能安装目录。如果不清楚位置，可以让 Agent 帮你查找。
 3. 开启新对话，告诉 Agent 使用 `$aiyoupu`。
 
@@ -53,7 +53,9 @@ Agent 会展示整理后的乐谱。重点检查音高、节奏、休止符、�
 
 ## 选择画面
 
-可以直接在对话中选择，也可以用可选工作台：
+想要黑底横屏，可以直接说「用经典黑底浮空横屏」，也可以说「经典3D浮空跟谱 16：9 横屏」或指定 `ClassicFloatingLandscape`。深蓝横屏跟谱对应 `SapphireLandscape`，黑曜石动态聚焦对应竖屏的 `ObsidianFocus`。三款效果可在[对比图](README.md#更多画面效果)查看。
+
+也可以在工作台中选择预设：
 
 1. 等预览准备好后，对 Agent 说「打开工作台」。
 2. 点击预设，调整缩放、焦点等参数，播放或拖动进度查看效果。

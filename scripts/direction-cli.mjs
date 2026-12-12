@@ -76,8 +76,9 @@ export async function directionMain(sub,argv=process.argv.slice(2)){
  }
  if(sub==='save'){
   const preview=path.resolve(need(a,'preview')),direction=parseDirectionSpec(a.direction);
-  const saved=materializeDirection({preview,direction:direction??previewManifest(preview).defaultDirection,id:need(a,'id'),save:true,outRoot:a['out-root']?path.resolve(String(a['out-root'])):undefined,origin:'agent'});
-  return {...saved,mappedMeasures:s.manifest.timeline.events.reduce((n,e)=>n+(e.notes??[]).filter(x=>x.measureId).length,0)};
+  const manifest=previewManifest(preview);
+  const saved=materializeDirection({preview,direction:direction??manifest.defaultDirection,id:need(a,'id'),save:true,outRoot:a['out-root']?path.resolve(String(a['out-root'])):undefined,origin:'agent'});
+  return {...saved,mappedMeasures:manifest.timeline.events.reduce((n,e)=>n+(e.notes??[]).filter(x=>x.measureId).length,0)};
  }
  if(sub==='derive'){
   const direction=typeof a.direction==='string'?path.resolve(a.direction):null;

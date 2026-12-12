@@ -50,6 +50,14 @@ try{
  assert.equal(resolvePresetId('ClassicFloatingLandscape',presetCatalog.presets,presetCatalog.names),'ClassicFloatingLandscape');
  assert.equal(resolvePresetId('深蓝横屏跟谱',presetCatalog.presets,presetCatalog.names),'SapphireLandscape');
  assert.equal(resolvePresetId('不存在的模板',presetCatalog.presets,presetCatalog.names),null);
+ for(const name of ['经典 3D 浮空跟谱 16:9 横屏','AI有谱 ・ 经典黑底浮空横屏']){
+  assert.equal(resolvePresetId(name,presetCatalog.presets,presetCatalog.names),'ClassicFloatingLandscape');
+  assert.equal(materializeDirection({preview:manifestFile,direction:{presetId:name}}).propsSha256,classicFloating.propsSha256);
+ }
+ assert.equal(resolvePresetId('深蓝横屏跟谱 或 经典黑底浮空横屏',presetCatalog.presets,presetCatalog.names),null);
+ const savedClassic=spawnSync(process.execPath,[path.join(root,'scripts','aiyoupu.mjs'),'direction','save','--preview',manifestFile,'--id','D-classic-cli'],{encoding:'utf8',windowsHide:true});
+ assert.equal(savedClassic.status,0,savedClassic.stderr);
+ assert.equal(JSON.parse(savedClassic.stdout).status,'direction_saved');
  const teachingSingle=materializeDirection({preview:manifestFile,direction:{presetId:'TeachingLandscape'}});
  assert.equal(teachingSingle.direction.aspectRatio,'16:9');assert.equal(teachingSingle.props.camera.scale,2.8,'single-system teaching retains its historical default');
  assert.equal(teachingSingle.props.visualPreset,'TeachingLandscape');
