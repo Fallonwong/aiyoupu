@@ -74,7 +74,7 @@ export function extractPresets(skillRoot){
 }
 
 export const PRESET_ALIASES = Object.freeze({
-  ClassicFloatingLandscape: ['经典黑底浮空横屏','经典3D浮空跟谱','经典3D浮空跟谱16:9横屏','经典浮空横屏','经典横屏浮空跟谱','经典浮空跟谱横屏','classic floating landscape','classic-floating-landscape'],
+  ClassicFloatingLandscape: ['经典黑底浮空横屏','经典3D浮空跟谱','经典3D浮空俯视跟谱','经典3D浮空俯视跟谱16:9横屏','经典3D浮空跟谱16:9横屏','经典浮空横屏','经典横屏浮空跟谱','经典浮空跟谱横屏','classic floating landscape','classic-floating-landscape'],
   SapphireLandscape: ['深蓝横屏跟谱','深蓝3D浮空横屏','深蓝横屏浮空跟谱','sapphire landscape','sapphire-landscape'],
   SlateClassic: ['经典石板灰','石板灰','slate classic','slate-classic'],
   SapphireRunway: ['深蓝纵深跑道','深蓝跑道','sapphire runway','sapphire-runway'],

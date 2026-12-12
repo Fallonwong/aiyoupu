@@ -24,12 +24,12 @@
       "sha256": "c07fdf1d0f858a39eb13c35ddeb7fec4a49148eb395f28c99d8adf1780d1eecc"
     },
     "README.md": {
-      "bytes": 8678,
-      "sha256": "4db3babf4cb61d1d2ffde51fed1d20734cf66e3ddfc4835b745c38f59faa791f"
+      "bytes": 8715,
+      "sha256": "ffb6c52c37002ed998c0c27a670e102c067b18f2bab9734843a6cb0081955ec4"
     },
     "README_使用说明.md": {
-      "bytes": 4248,
-      "sha256": "248a21d07aff3ace179fed4d31f6a871d6e6fe44a84e749acdfa6562b021c07b"
+      "bytes": 4285,
+      "sha256": "4b5fab0556cbd03873b7bd68609d7c7b9f185b50f3dbd0f7857a0bd8d4383ab9"
     },
     "SKILL.md": {
       "bytes": 17303,
@@ -548,8 +548,8 @@
       "sha256": "7f3bfd769805fc8b66c1991c5eb5dbc11e1dc61c4012ebe06766d8c6f0e5b6ae"
     },
     "scripts/workbench-core.mjs": {
-      "bytes": 24883,
-      "sha256": "ea4c41105539bbdc545480560ee671e882b1806282d04c68ad1d1916445f7fa1"
+      "bytes": 24951,
+      "sha256": "e6513635dba2c6fa65e01e6ab958c65409d2950694c3d1ef3a578b08645a0182"
     },
     "scripts/workbench-engrave-bridge.mjs": {
       "bytes": 4414,

@@ -53,7 +53,7 @@ Agent 会展示整理后的乐谱。重点检查音高、节奏、休止符、�
 
 ## 选择画面
 
-想要黑底横屏，可以直接说「用经典黑底浮空横屏」，也可以说「经典3D浮空跟谱 16：9 横屏」或指定 `ClassicFloatingLandscape`。深蓝横屏跟谱对应 `SapphireLandscape`，黑曜石动态聚焦对应竖屏的 `ObsidianFocus`。三款效果可在[对比图](README.md#更多画面效果)查看。
+想要黑底横屏，可以直接说「用经典黑底浮空横屏」，也可以说「经典 3D 浮空俯视跟谱」或「经典3D浮空跟谱 16：9 横屏」或指定 `ClassicFloatingLandscape`。深蓝横屏跟谱对应 `SapphireLandscape`，黑曜石动态聚焦对应竖屏的 `ObsidianFocus`。三款效果可在[对比图](README.md#更多画面效果)查看。
 
 也可以在工作台中选择预设：
 

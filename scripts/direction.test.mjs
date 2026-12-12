@@ -50,7 +50,7 @@ try{
  assert.equal(resolvePresetId('ClassicFloatingLandscape',presetCatalog.presets,presetCatalog.names),'ClassicFloatingLandscape');
  assert.equal(resolvePresetId('深蓝横屏跟谱',presetCatalog.presets,presetCatalog.names),'SapphireLandscape');
  assert.equal(resolvePresetId('不存在的模板',presetCatalog.presets,presetCatalog.names),null);
- for(const name of ['经典 3D 浮空跟谱 16:9 横屏','AI有谱 ・ 经典黑底浮空横屏']){
+ for(const name of ['经典 3D 浮空俯视跟谱','经典 3D 浮空俯视跟谱 16：9 横屏','经典 3D 浮空跟谱 16:9 横屏','AI有谱 ・ 经典黑底浮空横屏']){
   assert.equal(resolvePresetId(name,presetCatalog.presets,presetCatalog.names),'ClassicFloatingLandscape');
   assert.equal(materializeDirection({preview:manifestFile,direction:{presetId:name}}).propsSha256,classicFloating.propsSha256);
  }

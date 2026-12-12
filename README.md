@@ -41,7 +41,7 @@
 | 深蓝横屏跟谱 SapphireLandscape | 16:9 横屏 / 经典 3D 浮空跟谱 | 普鲁士深蓝星海 / 金属通透发光 |
 | 黑曜石动态聚焦 ObsidianFocus | 9:16 竖屏 / 动态聚焦 | 黑曜石暗夜 / 金属通透发光 |
 
-想调用「经典 3D 浮空跟谱 16:9 横屏」，告诉 Agent 「用 ClassicFloatingLandscape」或「经典黑底浮空横屏」。Agent 会先用 `aiyoupu direction presets --name <名称>` 确认目标模板存在，再保存方向；找不到匹配模板会直接停下问你，不会静默替换成其他横屏预设。
+想调用「经典 3D 浮空俯视跟谱」或「经典 3D 浮空跟谱 16:9 横屏」，告诉 Agent 「用 ClassicFloatingLandscape」或「经典黑底浮空横屏」。Agent 会先用 `aiyoupu direction presets --name <名称>` 确认目标模板存在，再保存方向；找不到匹配模板会直接停下问你，不会静默替换成其他横屏预设。
 
 ## 可选工作台：先看效果，再定方向
 
