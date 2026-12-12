@@ -5,7 +5,7 @@ description: Make piano-score videos with original two-hand leaps, glow trails a
 
 # AI有谱 V2.4
 
-The V2.0 rename introduced AI有谱: use $aiyoupu, the aiyoupu CLI, and Aiyoupu composition/component names. This package is v2.4.2. Each new song still requires its own content reviews before delivery. Old task files remain frozen and require explicit migration to new files. Read [migration and invalidated references](history/migration-v2/migration-guide.md). For configurations read [visual presets](references/visual-presets.md); for continuous geometry read [score-strip](references/score-strip.md).
+The V2.0 rename introduced AI有谱: use $aiyoupu, the aiyoupu CLI, and Aiyoupu composition/component names. This package is v2.4.3. Each new song still requires its own content reviews before delivery. Old task files remain frozen and require explicit migration to new files. Read [migration and invalidated references](history/migration-v2/migration-guide.md). For configurations read [visual presets](references/visual-presets.md); for continuous geometry read [score-strip](references/score-strip.md).
 
 
 For flat 16:9 teaching read [TeachingLandscape](references/teaching-landscape-v2.md) and use the V2 config/resolver/scene files. For title-only requests read [public score discovery](references/public-score-sources-v2.md). Workbench export requires both source approvals. Preserve the historical 14 kept / 12 retired options and old defaults. The Songbie source pilot was approved in the previous generation; its renamed V2 preview still needs actual V2 keyframe review and is not an authoritative arrangement. No license is assigned until the owner explicitly decides.
@@ -41,6 +41,14 @@ Use [the JianpuJSON image path](references/jianpu-json.md#phase-3-image-path) to
 ## Optional camera styles
 
 For reference-inspired portrait depth tracking, read [竖屏纵深跟谱 / portrait-runway](references/portrait-runway.md). Use cameraMode="portrait-runway" only when selected; classic remains the default. Use the opt-in per-note split/merge in ScoreNoteLeap, preserving the established 14-frame tapered glowing trails, the 58/44 px right/left arc heights, and the retired-ripple rule. Reference analysis and synthetic style diagnostics are not new song production.
+
+## Landscape presets and name resolution
+
+Classic 16:9 floating tracking uses `ClassicFloatingLandscape`
+(16:9 / landscape-classic / obsidian-dark / metallic-screen).
+Choose `SapphireLandscape` for the deep-sapphire star scene.
+Resolve Chinese names with `aiyoupu direction presets --name <名称>`.
+If the name is unknown or ambiguous, ask the user to choose an available preset.
 
 ## Before new video production
 

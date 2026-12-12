@@ -7,6 +7,7 @@ import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {failure} from './audio.mjs';
 import {preparePreview,validatePreparedPreview,previewManifest,extractPresets,materializeDirection,deriveJob,renderStill,directionPrompt,DIRECTION_SCHEMA,PREVIEW_SCHEMA,presetsForTimeline} from './direction-engine.mjs';
+import {resolvePresetId} from './workbench-core.mjs';
 import {engraveMusicXML,midiToMusicXML} from './workbench-engrave-bridge.mjs';
 import {buildReadingCamera} from './reading-camera.mjs';
 
@@ -16,6 +17,7 @@ const need=(a,k)=>{if(typeof a[k]!=='string'||!a[k])throw failure('ARGUMENT_REQU
 const json=v=>JSON.stringify(v,null,2);
 
 export const DIRECTION_USAGE=`AI有谱 direction — Agent and workbench share one visual engine.
+  presets   [--name <中文名/别名/id>] [--json]
   prepare  --timeline <timeline.json> --score <same-run.svg> [--audio <same-arrangement.mp3>] [--title <title>] [--subtitle <text>] [--label <text>] [--direction <direction.json>] --out <preview-dir>
            --musicxml <score.musicxml> | --midi <score.mid> [same optional fields]
   validate --preview <preview.json> [--direction <direction.json>] [--json]
@@ -34,6 +36,13 @@ const skillRootOf=()=>path.resolve(path.dirname(new URL(import.meta.url).pathnam
 
 export async function directionMain(sub,argv=process.argv.slice(2)){
  const a=parse(argv);if(a.help)return {status:'help',usage:DIRECTION_USAGE};
+ if(sub==='presets'){
+  const skillRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+  const catalog=extractPresets(skillRoot);
+  const presets=catalog.presets.map(p=>({id:p.id,name:catalog.names[p.id]??null,aspectRatio:p.aspectRatio,cameraMode:p.cameraMode,theme:p.theme,texture:p.texture,typography:p.typography,pipeline:p.pipeline,camera:p.camera}));
+  if(a.name){const resolved=resolvePresetId(a.name,presets,catalog.names);if(!resolved)throw failure('DIRECTION_PRESET_INVALID',a.name,'Unknown or ambiguous preset; ask the user or list presets.');return {status:'preset_resolved',resolved};}
+  return {status:'presets',presets};
+ }
  if(sub==='prepare'){
   const direction=parseDirectionSpec(a.direction);
   const skillRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');

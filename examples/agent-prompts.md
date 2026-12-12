@@ -33,6 +33,17 @@
 若无法可靠转谱，报告缺口与可选工具，不输出臆造的成片。
 ```
 
+## 横屏经典浮空跟谱
+
+```text
+使用 $aiyoupu，请用「经典黑底浮空横屏」模板制作这首曲子的 16:9 横屏视频。
+先运行 aiyoupu direction presets 确认目标模板，再准备谱面并等我确认。
+```
+
+```text
+使用 $aiyoupu，用 ClassicFloatingLandscape 出这支视频；不要换成深蓝横屏。
+```
+
 ## 确认后继续
 
 ```text

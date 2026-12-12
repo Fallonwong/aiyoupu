@@ -5,6 +5,7 @@ export * from './ScoreVideoConfig';
 export const PRESET_DISPLAY_NAMES = {
   SlateClassic:'AI有谱 · 经典石板灰', SapphireRunway:'AI有谱 · 深蓝纵深跑道',
   ObsidianFocus:'AI有谱 · 黑曜石动态聚焦', SapphireLandscape:'AI有谱 · 深蓝横屏跟谱',
+  ClassicFloatingLandscape:'AI有谱 · 经典黑底浮空横屏',
   TeachingLandscape:'AI有谱 · 横屏平面教学',
   JianpuClassic:'AI有谱 · 简谱经典石板灰',
   JianpuDualHill:'AI有谱 · 简谱暖橙双山丘',

@@ -219,4 +219,24 @@ export const SCORE_PRESETS = {
     pipeline: 'full-score',
   }),
 
+  /**
+   * 横屏官方标准：经典黑底 3D 浮空跟谱款
+   * 黑曜石暗夜极黑 + 16:9 经典浮空俯视，视野舒展大屏款。
+   */
+  ClassicFloatingLandscape: (title = '曲目名', subtitle = 'Piano Recital'): ScoreVideoConfig => ({
+    aspectRatio: '16:9',
+    cameraMode: 'landscape-classic',
+    theme: 'obsidian-dark',
+    texture: 'metallic-screen',
+    motionFx: {...DEFAULT_MOTION_FX},
+    avatar: 'none',
+    typography: {
+      style: 'bodoni-royal',
+      showStatusBar: true,
+      title,
+      subtitle,
+    },
+    pipeline: 'full-score',
+  }),
+
 };

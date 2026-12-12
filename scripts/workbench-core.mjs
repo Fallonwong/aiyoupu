@@ -65,7 +65,7 @@ export function extractPresets(skillRoot){
   const sec=text.slice(start,end);
   for(const m of sec.matchAll(/\n\s{2}([A-Z][A-Za-z]+):\s*\(title/g)){
    const chunk=sec.slice(m.index,m.index+1800),get=k=>chunk.match(new RegExp(k+String.raw`:\s*'([^']+)'`))?.[1]??null,id=m[1];
-   if(!presets.some(p=>p.id===id))presets.push({id,aspectRatio:get('aspectRatio'),cameraMode:get('cameraMode'),theme:get('theme'),texture:get('texture'),typography:get('style'),pipeline:get('pipeline'),camera:id==='TeachingLandscape'?{scale:2.8,rotateX:0,rotateZ:0,focusX:0,focusY:0}:{scale:id==='SapphireLandscape'?1.28:1.18,rotateX:get('cameraMode')==='portrait-runway'?0:40,rotateZ:get('cameraMode')==='portrait-runway'?-72:id==='SapphireLandscape'?-10:-7,focusX:0,focusY:0}});
+   if(!presets.some(p=>p.id===id))presets.push({id,aspectRatio:get('aspectRatio'),cameraMode:get('cameraMode'),theme:get('theme'),texture:get('texture'),typography:get('style'),pipeline:get('pipeline'),camera:id==='TeachingLandscape'?{scale:2.8,rotateX:0,rotateZ:0,focusX:0,focusY:0}:{scale:(id==='SapphireLandscape'||id==='ClassicFloatingLandscape')?1.28:1.18,rotateX:get('cameraMode')==='portrait-runway'?0:40,rotateZ:get('cameraMode')==='portrait-runway'?-72:(id==='SapphireLandscape'||id==='ClassicFloatingLandscape')?-10:-7,focusX:0,focusY:0}});
   }
  }
  const names={},labels=read('ScoreVideoConfigV2.ts').match(/PRESET_DISPLAY_NAMES\s*=\s*\{([\s\S]*?)\}/)?.[1]??'';
@@ -73,6 +73,51 @@ export function extractPresets(skillRoot){
  return {presets,names};
 }
 
+export const PRESET_ALIASES = Object.freeze({
+  ClassicFloatingLandscape: ['经典黑底浮空横屏','经典3D浮空跟谱','经典浮空横屏','经典横屏浮空跟谱','经典浮空跟谱横屏','classic floating landscape','classic-floating-landscape'],
+  SapphireLandscape: ['深蓝横屏跟谱','深蓝3D浮空横屏','深蓝横屏浮空跟谱','sapphire landscape','sapphire-landscape'],
+  SlateClassic: ['经典石板灰','石板灰','slate classic','slate-classic'],
+  SapphireRunway: ['深蓝纵深跑道','深蓝跑道','sapphire runway','sapphire-runway'],
+  ObsidianFocus: ['黑曜石动态聚焦','黑曜石聚焦','黑曜石','obsidian focus','obsidian-focus'],
+  TeachingLandscape: ['横屏平面教学','教学横屏','teaching landscape','teaching-landscape'],
+  JianpuClassic: ['简谱经典石板灰','简谱石板灰','jianpu classic','jianpu-classic'],
+  JianpuDualHill: ['简谱暖橙双山丘','jianpu dual hill','jianpu-dual-hill'],
+  JianpuPaperCut: ['简谱暖纸剪纸','jianpu paper cut','jianpu-paper-cut'],
+});
+
+export function normalizePresetToken(raw){
+  return String(raw ?? '')
+    .replace(/[：:]/g, ':')
+    .replace(/[·‧・]/g, '·')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*:\s*/g, ':')
+    .trim()
+    .toLowerCase();
+}
+
+export function resolvePresetId(raw, presets, names = {}){
+  const token = normalizePresetToken(raw);
+  if(!token) return null;
+  const ids = presets.map(p => p.id);
+  const exact = ids.find(id => normalizePresetToken(id) === token);
+  if(exact) return exact;
+  const aliases = new Map();
+  for(const [id, list] of Object.entries(PRESET_ALIASES)){
+    for(const alias of list) aliases.set(normalizePresetToken(alias), id);
+  }
+  for(const id of ids){
+    const display = normalizePresetToken(names[id] ?? '');
+    if(display && !aliases.has(display)) aliases.set(display, id);
+    if(display && display.startsWith('ai有谱·')) aliases.set(display.slice('ai有谱·'.length), id);
+  }
+  if(aliases.has(token)) return aliases.get(token);
+  const contained = [...aliases.entries()]
+    .filter(([alias]) => alias.length >= 4 && token.includes(alias))
+    .map(([, id]) => id);
+  const unique = [...new Set(contained)];
+  if(unique.length === 1) return unique[0];
+  return null;
+}
 export function normalizeDirection(input,presets,{pipelineAvailable=true}={}){
  if(!input||typeof input!=='object')throw failure('DIRECTION_INVALID','Direction is missing','Choose a preset and complete parameters.');
  const unexpected=Object.keys(input).filter(k=>!DIRECTION_KEYS.has(k));

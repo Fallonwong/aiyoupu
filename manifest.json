@@ -1,6 +1,6 @@
 {
   "name": "aiyoupu",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "license": "UNASSIGNED_BY_OWNER_REQUEST",
   "baseline": {
     "remotion": "4.0.515",
@@ -24,16 +24,16 @@
       "sha256": "c07fdf1d0f858a39eb13c35ddeb7fec4a49148eb395f28c99d8adf1780d1eecc"
     },
     "README.md": {
-      "bytes": 7744,
-      "sha256": "5679b3ce348797d0e28ca4cbdc278e0bce053a69b1d298d6a6614afbfc783870"
+      "bytes": 8440,
+      "sha256": "718854b58e8f4455071402c549d43732604e99e4eb95c6d2c4a176c7449104e2"
     },
     "README_使用说明.md": {
       "bytes": 3909,
       "sha256": "44ae9b5aeb44aad2cd8d07fe26aa1c57f739e6e681006739f0c479ecfa0777d8"
     },
     "SKILL.md": {
-      "bytes": 16921,
-      "sha256": "5f8cce1f37531f3185446fccb3537578028ea30ae7c01c6a183ad8be9d96bc47"
+      "bytes": 17303,
+      "sha256": "4a04bacfcfd456a0444d7c4c4bd3ac2261987047b01817c714e1d2e65f444991"
     },
     "agents/openai.yaml": {
       "bytes": 489,
@@ -172,12 +172,12 @@
       "sha256": "850ff034171532ab5c9791f79a6ce3787d728c90a0716793040f2a84bf2cf3a0"
     },
     "components/ScoreVideoConfig.ts": {
-      "bytes": 8904,
-      "sha256": "fb9810aacb32a1339f3f1fec5e615f401c5b9b151024d62cbee27433a73a275e"
+      "bytes": 9259,
+      "sha256": "642ff784d9d34e78e53a7b4d240247a6de15747125fef2acf6b14654089b63fe"
     },
     "components/ScoreVideoConfigV2.ts": {
-      "bytes": 3461,
-      "sha256": "edbd3cfaa6bcc167aa16246515191792878edc1b15d31096a0bf2d5dfece7aa2"
+      "bytes": 3528,
+      "sha256": "75c84164f79762f852d59899f708b1674f2d65f4881b58113053c26124d948cf"
     },
     "components/StringMallet.tsx": {
       "bytes": 560,
@@ -200,8 +200,8 @@
       "sha256": "ca29a4897eb40d876278d1197c0a7870a9e3117845c1a86b07dd4ec543df5fd1"
     },
     "examples/agent-prompts.md": {
-      "bytes": 3386,
-      "sha256": "4804c0e52e037d47d9ba750624846b75e93c2e8e28068e70ddfb286a14e09cf8"
+      "bytes": 3727,
+      "sha256": "9eda342325ef68b6a52d542ece247a8734ad925cbbc1fd2e12a45e6d8a40af3e"
     },
     "examples/sources-v2.json": {
       "bytes": 6737,
@@ -340,8 +340,8 @@
       "sha256": "d137bac410634c6e93a6a13c03c9828bb5dff24fc130a1ac2d1edbeca841c45d"
     },
     "references/visual-presets.md": {
-      "bytes": 7513,
-      "sha256": "6253b94d8ff9ec892385d24a170698e906eee8b25b553b5a0be0089424063c43"
+      "bytes": 8047,
+      "sha256": "5a48f66381b3023b0294eab43399d18de4d7a64a4e761899042e27851ba8f478"
     },
     "references/workbench-approval.md": {
       "bytes": 6528,
@@ -396,8 +396,8 @@
       "sha256": "73eea33f7de50f5322f67930e85f5ebd482908229e20b7928d1fb836745334ba"
     },
     "scripts/direction-cli.mjs": {
-      "bytes": 7790,
-      "sha256": "1100866b080fc85cc69cba569a08db8a48eee7a29322c4bd623b1948c0fb7241"
+      "bytes": 8552,
+      "sha256": "f45c5324eac0e56aca34a3d5275926c98b901283dd2c35c25662a6c737eae9d3"
     },
     "scripts/direction-engine.mjs": {
       "bytes": 22396,
@@ -548,8 +548,8 @@
       "sha256": "7f3bfd769805fc8b66c1991c5eb5dbc11e1dc61c4012ebe06766d8c6f0e5b6ae"
     },
     "scripts/workbench-core.mjs": {
-      "bytes": 23014,
-      "sha256": "5fe61501538bfc13ff6420f6f4ac5d3e117c9bff94a80de22c5df3e4b261acee"
+      "bytes": 25332,
+      "sha256": "42f4c874b0c5c06db5b983c9b0b40f82127931132e3deee56ed6a39785270fe8"
     },
     "scripts/workbench-engrave-bridge.mjs": {
       "bytes": 4414,

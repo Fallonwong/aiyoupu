@@ -36,6 +36,17 @@ compatible. Do not force these choices onto explicitly requested different work.
 | SapphireRunway | 9:16 / portrait-runway | deep-sapphire / metallic-screen | none |
 | ObsidianFocus | 9:16 / portrait-focus | obsidian-dark / metallic-screen | none |
 | SapphireLandscape | 16:9 / landscape-classic | deep-sapphire / metallic-screen | none |
+| ClassicFloatingLandscape | 16:9 / landscape-classic | obsidian-dark / metallic-screen | none |
+
+### Preset name resolution
+
+User-facing names go through `resolvePresetId` in `scripts/workbench-core.mjs`.
+It accepts canonical ids, the Chinese display names registered in
+`PRESET_DISPLAY_NAMES`, and the aliases in `PRESET_ALIASES` (full/half-width
+colons, separator dots and whitespace variants). Ambiguous or unknown input
+raises `DIRECTION_PRESET_INVALID`; the Agent must ask instead of substituting a
+similar template. List the catalog with `aiyoupu direction presets`, or resolve
+one name with `aiyoupu direction presets --name <中文名/别名/id>`.
 
 ## Resolved scene example
 

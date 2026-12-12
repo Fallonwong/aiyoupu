@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {preparePreview,previewManifest,materializeDirection,validatePreparedPreview,deriveJob,directionPrompt,DIRECTION_SCHEMA,PREVIEW_SCHEMA} from './direction-engine.mjs';
 import {loadJob} from './aiyoupu.mjs';
 import {nextGate} from './gates.mjs';
-import {smoothSystemTransitions} from './workbench-core.mjs';
+import {extractPresets,resolvePresetId,smoothSystemTransitions} from './workbench-core.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const testRoot=fs.mkdtempSync(path.join(os.tmpdir(),'aiyoupu-direction-test-'));
@@ -32,6 +32,24 @@ try{
  const portrait=materializeDirection({preview:manifestFile,direction:{presetId:'SlateClassic',camera:{scale:1.3,rotateX:40,rotateZ:-7,focusX:2,focusY:4}}});
  const landscape=materializeDirection({preview:manifestFile,direction:{presetId:'SapphireLandscape',camera:{scale:1.4,rotateX:32,rotateZ:-5,focusX:0,focusY:0}}});
  assert.equal(portrait.direction.aspectRatio,'9:16');assert.equal(landscape.direction.aspectRatio,'16:9');
+ // Issue #9: the classic black floating landscape template must resolve deterministically.
+ const classicFloating=materializeDirection({preview:manifestFile,direction:{presetId:'ClassicFloatingLandscape'}});
+ assert.equal(classicFloating.direction.aspectRatio,'16:9');
+ assert.equal(classicFloating.direction.cameraMode,'landscape-classic');
+ assert.equal(classicFloating.direction.theme,'obsidian-dark');
+ assert.equal(classicFloating.direction.texture,'metallic-screen');
+ assert.equal(classicFloating.props.backgroundScene,'none','classic floating is the plain dark surface, not the sapphire star scene');
+ assert.equal(classicFloating.props.camera.scale,1.28,'classic floating retains the historical 16:9 floating camera');
+ assert.equal(classicFloating.props.camera.rotateX,40);assert.equal(classicFloating.props.camera.rotateZ,-10);
+ assert.equal(classicFloating.props.rightStyle.color,'#b895ff');assert.equal(classicFloating.props.leftStyle.color,'#E95514');
+ const presetCatalog=extractPresets(root);
+ assert.ok(presetCatalog.presets.some(p=>p.id==='ClassicFloatingLandscape'));
+ assert.ok(presetCatalog.presets.some(p=>p.id==='SapphireLandscape'));
+ assert.equal(resolvePresetId('经典3D浮空跟谱 16：9 横屏',presetCatalog.presets,presetCatalog.names),'ClassicFloatingLandscape');
+ assert.equal(resolvePresetId('经典浮空横屏',presetCatalog.presets,presetCatalog.names),'ClassicFloatingLandscape');
+ assert.equal(resolvePresetId('ClassicFloatingLandscape',presetCatalog.presets,presetCatalog.names),'ClassicFloatingLandscape');
+ assert.equal(resolvePresetId('深蓝横屏跟谱',presetCatalog.presets,presetCatalog.names),'SapphireLandscape');
+ assert.equal(resolvePresetId('不存在的模板',presetCatalog.presets,presetCatalog.names),null);
  const teachingSingle=materializeDirection({preview:manifestFile,direction:{presetId:'TeachingLandscape'}});
  assert.equal(teachingSingle.direction.aspectRatio,'16:9');assert.equal(teachingSingle.props.camera.scale,2.8,'single-system teaching retains its historical default');
  assert.equal(teachingSingle.props.visualPreset,'TeachingLandscape');
