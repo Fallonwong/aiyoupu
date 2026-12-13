@@ -1,7 +1,7 @@
 {
   "name": "aiyoupu",
   "version": "2.4.3",
-  "license": "UNASSIGNED_BY_OWNER_REQUEST",
+  "license": "Apache-2.0",
   "baseline": {
     "remotion": "4.0.515",
     "react": "19.2.4",
@@ -20,20 +20,20 @@
       "sha256": "46ae4ad28d7f95a580863c0f1f74d81b60fd5a5737be2fe0259aef8f81b81f5d"
     },
     "DEVELOPMENT.md": {
-      "bytes": 2873,
-      "sha256": "c07fdf1d0f858a39eb13c35ddeb7fec4a49148eb395f28c99d8adf1780d1eecc"
+      "bytes": 2871,
+      "sha256": "051fa12fa28fa200bb30a4fa4f8411162a2819a5d264cc8f9e752bfc7abaeafe"
     },
     "README.md": {
-      "bytes": 8715,
-      "sha256": "ffb6c52c37002ed998c0c27a670e102c067b18f2bab9734843a6cb0081955ec4"
+      "bytes": 8703,
+      "sha256": "eee4e5d3606434797f71139a550bcb271c2405b4ef7f8d1c4914aa0aa23636bb"
     },
     "README_使用说明.md": {
       "bytes": 4285,
       "sha256": "4b5fab0556cbd03873b7bd68609d7c7b9f185b50f3dbd0f7857a0bd8d4383ab9"
     },
     "SKILL.md": {
-      "bytes": 17303,
-      "sha256": "4a04bacfcfd456a0444d7c4c4bd3ac2261987047b01817c714e1d2e65f444991"
+      "bytes": 17261,
+      "sha256": "b5f690246d75a53146d5ebc9c9e465e3b31d1faac3ad0d94a26e1420d596851a"
     },
     "agents/openai.yaml": {
       "bytes": 489,
@@ -654,6 +654,14 @@
     "workbench/react-bundle.js": {
       "bytes": 627362,
       "sha256": "f12f40fc5a46e5e22fc96235387fc3d1fef9b6b98af681976997ab3f6c4e809f"
+    },
+    "LICENSE": {
+      "bytes": 11342,
+      "sha256": "b314f527dda2339c6a9a87bdefdb26cffb38c4b51ad0d3030ad9c5683a00405a"
+    },
+    "NOTICE": {
+      "bytes": 335,
+      "sha256": "5c175ab320a027881d22b740235cb30142493a78b884407d10bb3406946914f5"
     }
   },
   "displayName": "AI有谱",

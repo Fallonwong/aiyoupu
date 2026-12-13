@@ -33,4 +33,4 @@
 
 发布ZIP与GitHub主分支是独立快照。文档更新不会自动更改已发布ZIP；已发布资产应保持可追溯，不静默替换同版本文件。后续打包需重建manifest并核对包内字节。
 
-许可状态见[历史许可通知](history/v130/LICENSE.txt)；本次文案整理不新增授权。
+本项目采用 Apache License 2.0，见 [LICENSE](LICENSE)；第三方依赖保留各自许可。

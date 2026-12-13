@@ -167,4 +167,4 @@
 
 ---
 
-[使用指南](README_使用说明.md) · [开发与技术参考](DEVELOPMENT.md) · [许可说明](history/v130/LICENSE.txt)
+[使用指南](README_使用说明.md) · [开发与技术参考](DEVELOPMENT.md) · [Apache-2.0 许可](LICENSE)
