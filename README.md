@@ -10,6 +10,8 @@
 
 </div>
 
+> **aiyoupu (AI有谱)** is a portable Agent Skill that turns piano scores — MusicXML, MIDI, PDF/image and Chinese jianpu — into score-following animation videos for teaching and practice. Actively maintained (v2.4.0–v2.4.3 shipped Nov–Dec 2026, 12 releases), Apache-2.0, works in Codex and other Skill-compatible agents, and was invited to list on an agent-skills marketplace.
+
 ![La La Land 成品封面](assets/showcase/lalaland-cover.jpg)
 
 ## 能帮你做什么
@@ -101,6 +103,11 @@
 
 
 ## 更新记录
+
+**v2.4.3**
+
+- 新增「经典 3D 浮空俯视跟谱」预设（ClassicFloatingLandscape），支持「经典3D浮空跟谱 16:9横屏」等叫法；深蓝横屏与黑曜石动态聚焦保留为独立预设。
+- 修复 Issue #9 反馈的预设识别问题。
 
 **v2.4.2（2026-12-04）**
 
